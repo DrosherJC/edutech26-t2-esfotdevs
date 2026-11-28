@@ -12,7 +12,7 @@ export default function GlowCard({ children, className = '', bodyClassName = '' 
     <BorderGlow
       className={`glow-card ${className}`.trim()}
       glowColor="268 90 78"
-      backgroundColor="#0f0c16"
+      backgroundColor="var(--c-0f0c16)"
       borderRadius={20}
       glowRadius={28}
       coneSpread={25}

@@ -1,20 +1,24 @@
 :root {
   --font-display: "Space Grotesk Variable", Inter, "Segoe UI", sans-serif;
   font-family: "Inter Variable", Inter, "Segoe UI", sans-serif;
-  color: #f3f1fa;
-  background: #08080d;
+  color: var(--c-f3f1fa);
+  background: var(--c-08080d);
   color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* 16px hasta 1440px de ancho; en pantallas grandes y proyectores todo crece en proporción. */
+html { scroll-behavior: smooth; font-size: clamp(16px, calc(100vw / 90), 30px); }
 body { margin: 0; min-width: 320px; }
 a { color: inherit; }
-::selection { color: #fff; background: #6740a2; }
-:focus-visible { outline: 2px solid #c4a8f3; outline-offset: 4px; }
+::selection { color: var(--c-ffffff); background: var(--c-6740a2); }
+:focus-visible { outline: 2px solid var(--c-c4a8f3); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
