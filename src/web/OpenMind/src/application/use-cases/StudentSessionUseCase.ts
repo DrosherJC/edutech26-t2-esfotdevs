@@ -15,6 +15,10 @@ export class StudentSessionUseCase {
     await this.authRepository.sendAccessLink(limpio, redirectTo)
   }
 
+  requestGoogle(redirectTo: string): Promise<void> {
+    return this.authRepository.signInWithGoogle(redirectTo)
+  }
+
   currentEmail(): Promise<string | null> {
     return this.authRepository.getSessionEmail()
   }

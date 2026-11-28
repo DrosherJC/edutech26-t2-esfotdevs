@@ -180,6 +180,12 @@ h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
 .memories-error { color: #f4a7a7; font-size: 14px; line-height: 1.5; }
 .memories-input[aria-invalid="true"] { border-color: #c97a7a; }
 .memories-form .button-primary:disabled { opacity: .6; cursor: wait; }
+.memories-google { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; width: 100%; margin-top: 6px; border: 1px solid #ffffff2a; border-radius: 12px; background: #f3f1fa; color: #14121c; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 160ms ease; }
+.memories-google:hover { background: #ffffff; }
+.memories-google:focus-visible { outline: 2px solid #c4a8f3; outline-offset: 3px; }
+.memories-google:disabled { opacity: .6; cursor: wait; }
+.memories-divider { display: flex; align-items: center; gap: 12px; margin-top: 6px; color: #9f9aab; font-size: 13px; }
+.memories-divider::before, .memories-divider::after { content: ''; flex: 1; height: 1px; background: #ffffff1a; }
 .memories-actions { margin-top: 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .memories-dashboard { padding-block: 30px 72px; background: #0c0a1377; }
 .memory-dashboard-shell { display: grid; gap: 18px; }
