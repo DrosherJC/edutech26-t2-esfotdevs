@@ -68,7 +68,7 @@
             {
               "id": "tit",
               "name": "titulo",
-              "value": "={{ ($json.titulo || '').replace(/[\\\\/:*?\"<>|#\\[\\]]/g, ' ').replace(/\\s+/g, ' ').trim() || 'Nota ' + $now.toFormat('yyyy-MM-dd HH-mm') }}",
+              "value": "={{ ($json.titulo || '').replace(/\\s+/g, ' ').trim() || 'Nota ' + $now.toFormat('yyyy-MM-dd HH-mm') }}",
               "type": "string"
             },
             {
@@ -185,7 +185,7 @@
             {
               "id": "ruta",
               "name": "ruta_vault",
-              "value": "={{ $json.materia }}/{{ $json.titulo }}.md",
+              "value": "={{ (s => 'materias/' + s($json.materia) + '/' + s($json.titulo) + '.md')(t => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')) }}",
               "type": "string"
             },
             {
@@ -197,7 +197,7 @@
             {
               "id": "md",
               "name": "nota_md",
-              "value": "={{ ['---', 'materia: ' + $json.materia, 'tipo: ' + $json.tipo, 'fuente: ' + $json.fuente, 'fecha: ' + $now.toFormat('yyyy-MM-dd'), '---', '# ' + $json.titulo, $json.texto, '', 'Relacionado: ' + [...$json.conceptos.split(', ').filter(Boolean), $json.materia].map(c => '[[' + c + ']]').join(' · ')].join('\\n') }}",
+              "value": "={{ (s => ['---', 'materia: ' + $json.materia, 'tipo: ' + $json.tipo, 'fuente: ' + $json.fuente, 'fecha: ' + $now.toFormat('yyyy-MM-dd'), '---', '# ' + $json.titulo, '', $json.texto, '', '## Conceptos relacionados', ...$json.conceptos.split(', ').filter(Boolean).map(c => '- [[' + s(c) + '|' + c + ']]'), '- [[silabo-' + s($json.materia) + '|' + $json.materia + ']]'].join('\\n'))(t => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')) }}",
               "type": "string"
             }
           ]
