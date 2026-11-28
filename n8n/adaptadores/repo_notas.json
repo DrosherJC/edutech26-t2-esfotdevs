@@ -1,0 +1,241 @@
+{
+  "name": "repo_notas",
+  "nodes": [
+    {
+      "id": "75aab877-ff97-4b82-b4d2-cfe9bb50b100",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [0, 512],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            { "name": "operacion", "type": "string" },
+            { "name": "estudiante", "type": "string" },
+            { "name": "contenido", "type": "string" },
+            { "name": "materia", "type": "string" },
+            { "name": "tipo", "type": "string" },
+            { "name": "conceptos", "type": "string" },
+            { "name": "fuente", "type": "string" },
+            { "name": "ruta_vault", "type": "string" },
+            { "name": "consulta", "type": "string" },
+            { "name": "limite", "type": "number" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "7fa32c44-341a-4c58-9553-b7b1831b95d8",
+      "name": "Por operacion",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [224, 496],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "renameOutput": true,
+              "outputKey": "guardar",
+              "conditions": {
+                "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [{ "leftValue": "={{ $json.operacion }}", "operator": { "type": "string", "operation": "equals" }, "rightValue": "guardar" }],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "buscar",
+              "conditions": {
+                "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [{ "leftValue": "={{ $json.operacion }}", "operator": { "type": "string", "operation": "equals" }, "rightValue": "buscar" }],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "listar",
+              "conditions": {
+                "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [{ "leftValue": "={{ $json.operacion }}", "operator": { "type": "string", "operation": "equals" }, "rightValue": "listar" }],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2f2fd55c-f211-4060-84fe-7bc9ddd5a586",
+      "name": "Guardar en Supabase",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [448, 0],
+      "parameters": {
+        "mode": "insert",
+        "tableName": { "__rl": true, "mode": "id", "value": "notas" },
+        "options": { "queryName": "buscar_notas" }
+      },
+      "credentials": { "supabaseApi": { "id": "rbD8dM4QaVi6JPkL", "name": "Supabase account" } }
+    },
+    {
+      "id": "4cfd1001-6f62-4e0c-85b1-0f509ac27fef",
+      "name": "Embeddings guardar",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [464, 224],
+      "parameters": { "model": "text-embedding-3-small", "options": {} }
+    },
+    {
+      "id": "36d20061-71b2-4548-ad23-acca63a03017",
+      "name": "Nota como documento",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [592, 224],
+      "parameters": {
+        "dataType": "json",
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $('Entrada').item.json.contenido }}",
+        "textSplittingMode": "simple",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              { "name": "estudiante", "value": "={{ $('Entrada').item.json.estudiante }}" },
+              { "name": "materia", "value": "={{ $('Entrada').item.json.materia }}" },
+              { "name": "tipo", "value": "={{ $('Entrada').item.json.tipo }}" },
+              { "name": "conceptos", "value": "={{ $('Entrada').item.json.conceptos }}" },
+              { "name": "fuente", "value": "={{ $('Entrada').item.json.fuente }}" },
+              { "name": "ruta_vault", "value": "={{ $('Entrada').item.json.ruta_vault }}" }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "b6a9ed20-ab6a-43b1-be44-7dc882481cf8",
+      "name": "Respuesta guardar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [800, 112],
+      "executeOnce": true,
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "ok", "name": "ok", "value": true, "type": "boolean" },
+            { "id": "mensaje", "name": "mensaje", "value": "=Nota guardada en la memoria de {{ $('Entrada').first().json.estudiante }}", "type": "string" },
+            { "id": "ruta", "name": "ruta_vault", "value": "={{ $('Entrada').first().json.ruta_vault }}", "type": "string" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c1f82084-9e0b-4a96-b54b-ca7163446d1e",
+      "name": "Buscar en Supabase",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [448, 400],
+      "alwaysOutputData": true,
+      "parameters": {
+        "mode": "load",
+        "tableName": { "__rl": true, "mode": "id", "value": "notas" },
+        "prompt": "={{ $('Entrada').item.json.consulta }}",
+        "topK": "={{ $('Entrada').item.json.limite || 5 }}",
+        "includeDocumentMetadata": true,
+        "options": {
+          "queryName": "buscar_notas",
+          "metadata": { "metadataValues": [{ "name": "estudiante", "value": "={{ $('Entrada').item.json.estudiante }}" }] }
+        }
+      },
+      "credentials": { "supabaseApi": { "id": "rbD8dM4QaVi6JPkL", "name": "Supabase account" } }
+    },
+    {
+      "id": "d047039d-ca07-4487-bada-c1e7250f9cdb",
+      "name": "Embeddings buscar",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [528, 624],
+      "parameters": { "model": "text-embedding-3-small", "options": {} }
+    },
+    {
+      "id": "156d8d04-5155-45ab-ae7b-f79abf8f092b",
+      "name": "Respuesta buscar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [800, 512],
+      "executeOnce": true,
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "resultados",
+              "name": "resultados",
+              "value": "={{ $input.all().filter(i => i.json.document).map(i => ({ contenido: i.json.document.pageContent, materia: i.json.document.metadata.materia, tipo: i.json.document.metadata.tipo, conceptos: i.json.document.metadata.conceptos, fuente: i.json.document.metadata.fuente, similitud: Math.round(i.json.score * 100) / 100 })) }}",
+              "type": "array"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f77cbd8d-ed4f-4e03-a5ab-91514ba11dd6",
+      "name": "Listar temas en Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [512, 800],
+      "alwaysOutputData": true,
+      "parameters": {
+        "method": "POST",
+        "url": "https://sxiooanldoifxvdjddsy.supabase.co/rest/v1/rpc/listar_temas",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_estudiante: $('Entrada').item.json.estudiante }) }}",
+        "options": {}
+      },
+      "credentials": { "supabaseApi": { "id": "rbD8dM4QaVi6JPkL", "name": "Supabase account" } }
+    },
+    {
+      "id": "d0a81923-15a8-4e0f-8d86-b8ca55d16fb0",
+      "name": "Respuesta listar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [800, 800],
+      "executeOnce": true,
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "temas",
+              "name": "temas",
+              "value": "={{ $input.all().filter(i => i.json.materia).map(i => ({ materia: i.json.materia, total: Number(i.json.total) })) }}",
+              "type": "array"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Entrada": { "main": [[{ "node": "Por operacion", "type": "main", "index": 0 }]] },
+    "Por operacion": {
+      "main": [
+        [{ "node": "Guardar en Supabase", "type": "main", "index": 0 }],
+        [{ "node": "Buscar en Supabase", "type": "main", "index": 0 }],
+        [{ "node": "Listar temas en Supabase", "type": "main", "index": 0 }]
+      ]
+    },
+    "Guardar en Supabase": { "main": [[{ "node": "Respuesta guardar", "type": "main", "index": 0 }]] },
+    "Embeddings guardar": { "ai_embedding": [[{ "node": "Guardar en Supabase", "type": "ai_embedding", "index": 0 }]] },
+    "Nota como documento": { "ai_document": [[{ "node": "Guardar en Supabase", "type": "ai_document", "index": 0 }]] },
+    "Buscar en Supabase": { "main": [[{ "node": "Respuesta buscar", "type": "main", "index": 0 }]] },
+    "Embeddings buscar": { "ai_embedding": [[{ "node": "Buscar en Supabase", "type": "ai_embedding", "index": 0 }]] },
+    "Listar temas en Supabase": { "main": [[{ "node": "Respuesta listar", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
