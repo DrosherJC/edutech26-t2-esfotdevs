@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { ConnectClient } from '@domain/entities/ConnectClient'
+import CodeSnippet from './CodeSnippet'
 import CopyField from './CopyField'
 import GlowCard from './GlowCard'
 
@@ -61,7 +62,7 @@ export default function ConnectSection({ mcpUrl, clients }: ConnectSectionProps)
             <ol className="client-steps">
               {cliente.steps.map((paso) => <li key={paso}>{paso}</li>)}
             </ol>
-            {cliente.snippet && <pre className="client-snippet"><code>{cliente.snippet}</code></pre>}
+            {cliente.snippet && <CodeSnippet code={cliente.snippet} />}
             {cliente.note && (
               <p className="client-note">
                 {cliente.note.text}
