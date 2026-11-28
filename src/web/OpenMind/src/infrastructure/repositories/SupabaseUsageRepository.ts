@@ -3,11 +3,13 @@ import type { UsageRepository } from '@domain/repositories/UsageRepository'
 import { supabase } from '@infrastructure/supabase/supabaseClient'
 
 interface MiUso {
-  horasGratis: number
+  horasGratisDiarias: number
   horasCompradas: number
-  segundosUsados: number
-  segundosDisponibles: number
+  segundosUsadosHoy: number
+  segundosGratisRestantes: number
+  segundosPagadosRestantes: number
   segundosRestantes: number
+  renuevaEn: string
   ultimoUso: string | null
 }
 
@@ -19,11 +21,13 @@ export class SupabaseUsageRepository implements UsageRepository {
 
     const uso = data as MiUso
     return {
-      freeHours: uso.horasGratis,
+      freeHoursPerDay: uso.horasGratisDiarias,
       purchasedHours: uso.horasCompradas,
-      usedSeconds: uso.segundosUsados,
-      availableSeconds: uso.segundosDisponibles,
+      usedTodaySeconds: uso.segundosUsadosHoy,
+      freeRemainingSeconds: uso.segundosGratisRestantes,
+      paidRemainingSeconds: uso.segundosPagadosRestantes,
       remainingSeconds: uso.segundosRestantes,
+      renewsAt: uso.renuevaEn,
       lastUsedAt: uso.ultimoUso,
     }
   }

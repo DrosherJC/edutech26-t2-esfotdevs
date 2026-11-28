@@ -14,7 +14,7 @@ export class StartUsageCheckoutUseCase {
   async execute(quote: UsageQuote): Promise<void> {
     const [email, accessToken] = await Promise.all([this.authRepository.getSessionEmail(), this.authRepository.getAccessToken()])
     if (!email || !accessToken) throw new Error('Inicia sesión para comprar horas: así sabemos a qué cuenta acreditarlas.')
-    if (quote.paidHours === 0) throw new Error('Tus primeras horas son gratis: no hay nada que pagar.')
+    if (quote.paidHours === 0) throw new Error('Elige al menos una hora extra para comprar.')
     await this.paymentGateway.startCheckout({ quote, email, accessToken })
   }
 }
