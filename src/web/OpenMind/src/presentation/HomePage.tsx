@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { ChatGptGuideStep, IntegrationGuide, ProjectInfo } from '../domain/project'
+import AudienceLoop from './components/AudienceLoop'
 import ChatGptSection from './components/ChatGptSection'
+import DotGrid from './components/DotGrid'
+import GlowCard from './components/GlowCard'
+import CursorGrid from './components/CursorGrid'
 import IntegrationSection from './components/IntegrationSection'
 import OrbitalSphere from './components/OrbitalSphere'
+import PillTabs from './components/PillTabs'
 
 interface HomePageProps {
   project: ProjectInfo
@@ -15,7 +20,7 @@ const tabs = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'como-funciona', label: 'Qué hacemos' },
   { id: 'integraciones', label: 'Guía de integración' },
-  { id: 'chatgpt', label: 'Aplastar ChatGPT' },
+  { id: 'chatgpt', label: 'Conectar ChatGPT' },
   { id: 'limitaciones', label: 'Limitaciones' },
 ] as const
 
@@ -67,32 +72,17 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
 
   return (
     <>
+      <div className="page-background" aria-hidden="true">
+        <DotGrid baseColor="#3a3446" activeColor="#ffffff" dotSize={5} gap={18} proximity={140} shockRadius={320} shockStrength={5} />
+      </div>
       <a className="skip-link" href="#contenido">Saltar al contenido</a>
       <header className="site-header">
         <div className="shell header-inner">
-          <a className="brand" href="#inicio" aria-label="Memoria Abierta, inicio" onClick={(event) => { event.preventDefault(); selectTab('inicio') }}>
+          <a className="brand" href="#inicio" aria-label="OpenMind, inicio" onClick={(event) => { event.preventDefault(); selectTab('inicio') }}>
             <span className="brand-mark" aria-hidden="true"><span /></span>
-            <span>memoria<span className="brand-light">abierta</span><span className="brand-dot">.</span></span>
+            <span>Open<span className="brand-light">Mind</span><span className="brand-dot">.</span></span>
           </a>
-          <nav className="site-tabs" aria-label="Secciones de Memoria Abierta">
-            <div role="tablist" aria-label="Secciones de Memoria Abierta">
-              {tabs.map((tab, index) => (
-                <button
-                  type="button"
-                  role="tab"
-                  key={tab.id}
-                  id={`tab-${tab.id}`}
-                  aria-controls={`panel-${tab.id}`}
-                  aria-selected={activeTab === tab.id}
-                  tabIndex={activeTab === tab.id ? 0 : -1}
-                  onClick={() => selectTab(tab.id)}
-                  onKeyDown={(event) => handleTabKeyDown(event, index)}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </nav>
+          <PillTabs tabs={tabs} activeTab={activeTab} onSelect={selectTab} onKeyDown={handleTabKeyDown} />
         </div>
       </header>
 
@@ -101,21 +91,23 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
         <section className="hero" id="inicio">
           <div className="shell hero-inner">
             <div className="hero-copy">
-              <p className="hero-intro"><span /> UN ESPACIO PARA APRENDER</p>
+              <AudienceLoop />
               <h1>Tu conocimiento <em>te acompaña.</em></h1>
+            <GlowCard className="hero-card">
               <p className="hero-description">{project.description}</p>
               <div className="hero-actions">
                 <button type="button" className="button button-primary" onClick={() => selectTab('como-funciona')}>Descubre cómo funciona <span aria-hidden="true">↗</span></button>
                 <button type="button" className="text-link" onClick={() => selectTab('integraciones')}>Explorar integraciones <span aria-hidden="true">→</span></button>
               </div>
               <p className="hero-principle">{project.principle}</p>
+            </GlowCard>
             </div>
             <div className="hero-orbit" aria-hidden="true">
               <OrbitalSphere
                 text="TUS IDEAS JUNTAS  •  "
                 rows={13}
                 speed={0.0005}
-                frontColor="#38bdf8"
+                frontColor="#c4a8f3"
                 backOpacity={0.2}
               />
             </div>
@@ -130,13 +122,16 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
             <p>La memoria es tuya porque tus apuntes no quedan encerrados en el historial de una sola IA: puedes guardarlos, consultarlos y relacionarlos desde herramientas compatibles.</p>
           </div>
           <div className="tools-list">
+            <CursorGrid />
             {project.tools.map((tool, index) => (
-              <article className="tool-row" key={tool.name}>
-                <span className="tool-number">0{index + 1}</span>
-                <code>{tool.name}</code>
-                <p>{tool.description}</p>
-                <span className="tool-arrow" aria-hidden="true">↗</span>
-              </article>
+              <GlowCard key={tool.name}>
+                <article className="tool-row">
+                  <span className="tool-number">0{index + 1}</span>
+                  <code>{tool.name}</code>
+                  <p>{tool.description}</p>
+                  <span className="tool-arrow" aria-hidden="true">↗</span>
+                </article>
+              </GlowCard>
             ))}
           </div>
         </section>
@@ -153,10 +148,12 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
         <div role="tabpanel" id="panel-limitaciones" aria-labelledby="tab-limitaciones" tabIndex={0} hidden={activeTab !== 'limitaciones'}>
         <section className="section section-tinted" id="limitaciones">
           <div className="shell limitations">
-            <div><h2>Lo que debes <span>tener en cuenta.</span></h2><p>Una memoria abierta también necesita límites claros.</p></div>
+            <div><h2>Lo que debes <span>tener en cuenta.</span></h2><p>OpenMind también necesita límites claros.</p></div>
             <div className="limitations-list">
               {project.limitations.map((item) => (
-                <article key={item.title}><h3>{item.title}</h3><p>{item.description}</p></article>
+                <GlowCard key={item.title}>
+                  <article><h3>{item.title}</h3><p>{item.description}</p></article>
+                </GlowCard>
               ))}
             </div>
           </div>
@@ -164,7 +161,7 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
         </div>
       </main>
       <footer className="shell footer">
-        <a className="brand" href="#inicio" onClick={(event) => { event.preventDefault(); selectTab('inicio') }}>memoria<span className="brand-light">abierta</span><span className="brand-dot">.</span></a>
+        <a className="brand" href="#inicio" onClick={(event) => { event.preventDefault(); selectTab('inicio') }}>Open<span className="brand-light">Mind</span><span className="brand-dot">.</span></a>
         <p>{project.principle}</p>
         <a href="#inicio" onClick={(event) => { event.preventDefault(); selectTab('inicio') }}>Volver al inicio ↑</a>
       </footer>

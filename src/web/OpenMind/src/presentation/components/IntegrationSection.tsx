@@ -1,4 +1,5 @@
 import type { IntegrationGuide, ProjectInfo } from '../../domain/project'
+import GlowCard from './GlowCard'
 
 interface IntegrationSectionProps {
   guides: readonly IntegrationGuide[]
@@ -18,24 +19,28 @@ export default function IntegrationSection({ guides, providers }: IntegrationSec
         </p>
         <div className="guide-grid">
           {guides.map((guide) => (
-            <article className="guide" key={guide.title}>
-              <h3>{guide.title}</h3>
-              <p>{guide.description}</p>
-              <ol className="guide-steps">
-                {guide.steps.map((step) => <li key={step}>{step}</li>)}
-              </ol>
-            </article>
+            <GlowCard key={guide.title}>
+              <article className="guide">
+                <h3>{guide.title}</h3>
+                <p>{guide.description}</p>
+                <ol className="guide-steps">
+                  {guide.steps.map((step) => <li key={step}>{step}</li>)}
+                </ol>
+              </article>
+            </GlowCard>
           ))}
         </div>
-        <div className="provider-line">
-          <div>
-            <h3>Rotación del chat propio</h3>
-            <p>Cuando se agota una cuota, el chat propio rota entre proveedores en este orden:</p>
+        <GlowCard className="provider-card">
+          <div className="provider-line">
+            <div>
+              <h3>Rotación del chat propio</h3>
+              <p>Cuando se agota una cuota, el chat propio rota entre proveedores en este orden:</p>
+            </div>
+            <ol className="providers">
+              {providers.map((provider) => <li key={provider}>{provider}</li>)}
+            </ol>
           </div>
-          <ol className="providers">
-            {providers.map((provider) => <li key={provider}>{provider}</li>)}
-          </ol>
-        </div>
+        </GlowCard>
       </div>
     </section>
   )
