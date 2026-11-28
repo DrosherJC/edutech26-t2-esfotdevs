@@ -20,7 +20,7 @@ function TextSphere({
   speed = 0.0005,
   frontColor = '#ffffff',
   backOpacity = 0.18,
-  radius = 3.5,
+  radius = 3,
 }: TextSphereProps) {
   const groupRef = useRef<THREE.Group>(null);
   const backMaterialRef = useRef<THREE.MeshBasicMaterial>(null);
