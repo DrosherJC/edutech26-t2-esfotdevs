@@ -204,8 +204,8 @@ n8n mcp_supabase ── vuelve a validar el token y llama a los casos de uso
 
 Configuración (una sola vez):
 
-1. **Web en Vercel:** desplegar `src/web/OpenMind` (framework Vite). Publicada en `https://openmind-khaki.vercel.app`; la página de consentimiento queda en `/oauth/consent/`.
-2. **Supabase > Authentication > URL Configuration:** Site URL = `https://openmind-khaki.vercel.app`; agregar `https://openmind-khaki.vercel.app/oauth/consent/**` a Redirect URLs.
+1. **Web en Vercel:** desplegar `src/web/OpenMind` (framework Vite). Publicada en `https://openmind-epn.vercel.app`; la página de consentimiento queda en `/oauth/consent/`.
+2. **Supabase > Authentication > URL Configuration:** Site URL = `https://openmind-epn.vercel.app`; agregar `https://openmind-epn.vercel.app/oauth/consent/**` a Redirect URLs.
 3. **Supabase > Authentication > OAuth Server:** activarlo, Authorization Path = `/oauth/consent/` y permitir el registro dinámico de clientes.
 4. **Supabase > Authentication > Providers:** Email viene activo; para Google, crear un cliente OAuth en Google Cloud con redirect `https://sxiooanldoifxvdjddsy.supabase.co/auth/v1/callback`.
 
