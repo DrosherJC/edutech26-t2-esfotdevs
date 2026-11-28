@@ -6,7 +6,7 @@ main, .footer { position: relative; z-index: 1; }
 main { overflow-x: clip; }
 .skip-link { position: fixed; top: 8px; left: 8px; z-index: 20; padding: 12px; background: #fff; color: #08080d; transform: translateY(-150%); }
 .skip-link:focus { transform: translateY(0); }
-.site-header { position: relative; z-index: 2; background: #08080d; border-bottom: 1px solid #ffffff16; }
+.site-header { position: sticky; top: 0; z-index: 15; background: #08080de6; backdrop-filter: blur(12px); border-bottom: 1px solid #ffffff16; }
 .header-inner { min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 19px; font-weight: 750; letter-spacing: -.035em; white-space: nowrap; }
 .brand-light { font-weight: 400; }
@@ -31,8 +31,8 @@ main { overflow-x: clip; }
 }
 .site-header a:hover, .footer a:hover { color: #cbb2fa; }
 .hero { position: relative; overflow: hidden; }
-.hero-inner { min-height: calc(100svh - 84px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
-.hero-copy { position: relative; z-index: 1; padding: 80px 0; }
+.hero-inner { min-height: calc(100svh - 150px); display: grid; grid-template-columns: 1fr 1fr; align-items: start; padding-top: 28px; }
+.hero-copy { position: relative; z-index: 1; padding: 0 0 48px; }
 .hero-intro { display: flex; align-items: center; gap: 10px; color: #c9b8ea; font-size: 14px; font-weight: 700; letter-spacing: .12em; line-height: 1.8; }
 .hero-dot { height: 6px; width: 6px; border-radius: 50%; background: #a984f2; }
 h1, h2, h3, p { margin: 0; }
@@ -301,7 +301,7 @@ h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
   .pill-nav-mobile-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; padding-top: 8px; border-top: 1px solid #ffffff16; }
   .pill-nav-mobile-actions button[aria-current="page"] { color: #fff; }
   .hero-inner { display: flex; flex-direction: column; align-items: stretch; }
-  .hero-copy { padding: 65px 0 0; }
+  .hero-copy { padding: 24px 0 0; }
   h1 { font-size: clamp(48px, 12vw, 65px); }
   .hero-description { font-size: 16px; }
   .hero-actions { gap: 22px; }
