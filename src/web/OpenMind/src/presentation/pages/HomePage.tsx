@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import type { BuildContentTreeUseCase } from '@application/use-cases/BuildContentTreeUseCase'
+import type { BuildKnowledgeGraphUseCase } from '@application/use-cases/BuildKnowledgeGraphUseCase'
+import type { GetStudentMemoryUseCase } from '@application/use-cases/GetStudentMemoryUseCase'
 import type { ConnectClient } from '@domain/entities/ConnectClient'
 import type { IntegrationGuide } from '@domain/entities/IntegrationGuide'
 import type { ProjectInfo } from '@domain/entities/ProjectInfo'
@@ -18,6 +21,9 @@ interface HomePageProps {
   project: ProjectInfo
   guides: readonly IntegrationGuide[]
   clients: readonly ConnectClient[]
+  getStudentMemoryUseCase: GetStudentMemoryUseCase
+  buildKnowledgeGraphUseCase: BuildKnowledgeGraphUseCase
+  buildContentTreeUseCase: BuildContentTreeUseCase
 }
 
 const navTabs = [
@@ -40,7 +46,14 @@ function tabFromHash(): TabId {
   return tabs.find((tab) => tab.id === hash)?.id ?? 'inicio'
 }
 
-export default function HomePage({ project, guides, clients }: HomePageProps) {
+export default function HomePage({
+  project,
+  guides,
+  clients,
+  getStudentMemoryUseCase,
+  buildKnowledgeGraphUseCase,
+  buildContentTreeUseCase,
+}: HomePageProps) {
   const [activeTab, setActiveTab] = useState<TabId>(tabFromHash)
 
   useEffect(() => {
@@ -152,7 +165,11 @@ export default function HomePage({ project, guides, clients }: HomePageProps) {
         </div>
 
         <div role="tabpanel" id="panel-mis-memorias" aria-label="Mis Memorias" tabIndex={0} hidden={activeTab !== 'mis-memorias'}>
-        <MyMemoriesSection />
+        <MyMemoriesSection
+          getStudentMemoryUseCase={getStudentMemoryUseCase}
+          buildKnowledgeGraphUseCase={buildKnowledgeGraphUseCase}
+          buildContentTreeUseCase={buildContentTreeUseCase}
+        />
         </div>
 
         <div role="tabpanel" id="panel-conectar" aria-label="Conectar" tabIndex={0} hidden={activeTab !== 'conectar'}>

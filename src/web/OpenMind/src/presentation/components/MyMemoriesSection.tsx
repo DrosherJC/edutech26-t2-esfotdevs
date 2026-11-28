@@ -1,11 +1,31 @@
-import { useId, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import type { BuildContentTreeUseCase } from '@application/use-cases/BuildContentTreeUseCase'
+import type { BuildKnowledgeGraphUseCase } from '@application/use-cases/BuildKnowledgeGraphUseCase'
+import type { GetStudentMemoryUseCase } from '@application/use-cases/GetStudentMemoryUseCase'
 import GlowCard from '@presentation/components/GlowCard'
+import MemoryDashboard from '@presentation/components/memory/MemoryDashboard'
 
-export default function MyMemoriesSection() {
+interface MyMemoriesSectionProps {
+  getStudentMemoryUseCase: GetStudentMemoryUseCase
+  buildKnowledgeGraphUseCase: BuildKnowledgeGraphUseCase
+  buildContentTreeUseCase: BuildContentTreeUseCase
+}
+
+export default function MyMemoriesSection({
+  getStudentMemoryUseCase,
+  buildKnowledgeGraphUseCase,
+  buildContentTreeUseCase,
+}: MyMemoriesSectionProps) {
   const inputId = useId()
   const [email, setEmail] = useState('')
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null)
+  const [confirmedEmail, setConfirmedEmail] = useState<string | null>(null)
+
+  const studentMemory = useMemo(
+    () => (confirmedEmail ? getStudentMemoryUseCase.execute(confirmedEmail) : null),
+    [confirmedEmail, getStudentMemoryUseCase],
+  )
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -14,8 +34,25 @@ export default function MyMemoriesSection() {
     setSubmittedEmail(cleanEmail)
   }
 
+  function handleConfirmAccess() {
+    if (!submittedEmail) return
+    setConfirmedEmail(submittedEmail)
+  }
+
   function handleReset() {
     setSubmittedEmail(null)
+    setConfirmedEmail(null)
+  }
+
+  if (studentMemory) {
+    return (
+      <MemoryDashboard
+        memory={studentMemory}
+        buildKnowledgeGraphUseCase={buildKnowledgeGraphUseCase}
+        buildContentTreeUseCase={buildContentTreeUseCase}
+        onLogout={handleReset}
+      />
+    )
   }
 
   return (
@@ -35,6 +72,9 @@ export default function MyMemoriesSection() {
                 Debes revisar tu correo <strong>{submittedEmail}</strong> y confirmar tu ingreso para acceder a tus memorias.
               </p>
               <div className="memories-actions">
+                <button type="button" className="button button-primary" onClick={handleConfirmAccess}>
+                  Ya confirmé mi correo <span aria-hidden="true">→</span>
+                </button>
                 <button type="button" className="text-link" onClick={handleReset}>
                   Usar otro correo <span aria-hidden="true">→</span>
                 </button>
