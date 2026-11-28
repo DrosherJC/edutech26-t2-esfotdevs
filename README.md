@@ -183,7 +183,31 @@ vault/                   notas Markdown que se ven como grafo en Obsidian
 2. Importar los workflows de `src/n8n/` en n8n Cloud (o n8n con Docker), en orden: `adaptadores/`, `casos_uso/`, `entradas/`.
 3. Copiar `.env.example` y completar las credenciales.
 4. Clonar el repo del vault y abrirlo en Obsidian con el plugin Obsidian Git.
-5. Conectar la URL del MCP en ChatGPT, Gemini o Claude.
+5. Conectar la URL del MCP en ChatGPT, Gemini o Claude (ver abajo).
+
+### Acceso de estudiantes (login con Supabase, sin cuentas de n8n)
+
+```
+IA ──OAuth 2.1──► Supabase Auth (Google o enlace por correo)
+ │                     ▲
+ │        página de consentimiento: web /oauth/consent/
+ ▼
+Edge Function mcp (src/supabase/functions/mcp) ── valida el token
+ │  reenvía con el token del estudiante
+ ▼
+n8n mcp_supabase ── vuelve a validar el token y llama a los casos de uso
+```
+
+- **URL del MCP:** `https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp`
+- Al conectar, la IA abre la página de OpenMind: el estudiante inicia sesión una vez y pulsa **Permitir**. Su código `EST-xxx` se crea solo con su correo la primera vez.
+- Ningún token queda a la vista: la IA guarda y renueva el acceso por su cuenta.
+
+Configuración (una sola vez):
+
+1. **Web en Vercel:** desplegar `src/web/OpenMind` (framework Vite). La página de consentimiento queda en `<URL>/oauth/consent/`.
+2. **Supabase > Authentication > URL Configuration:** Site URL = `<URL de Vercel>`; agregar `<URL de Vercel>/oauth/consent/**` a Redirect URLs.
+3. **Supabase > Authentication > OAuth Server:** activarlo, Authorization Path = `/oauth/consent/` y permitir el registro dinámico de clientes.
+4. **Supabase > Authentication > Providers:** Email viene activo; para Google, crear un cliente OAuth en Google Cloud con redirect `https://sxiooanldoifxvdjddsy.supabase.co/auth/v1/callback`.
 
 **Demo desplegada:** _[URL del chat de n8n]_
 
