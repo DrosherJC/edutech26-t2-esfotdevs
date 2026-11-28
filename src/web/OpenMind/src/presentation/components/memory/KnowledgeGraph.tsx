@@ -6,7 +6,10 @@ import type { ForceGraphMethods as ForceGraph3DMethods, LinkObject as LinkObject
 import * as THREE from 'three'
 import type { GraphEdge, GraphNode, KnowledgeGraphData } from '@domain/entities/KnowledgeGraph'
 import type { NoteType } from '@domain/entities/MemoryNote'
+import type { Theme } from '@domain/entities/Theme'
 import GlowCard from '@presentation/components/GlowCard'
+import { useTheme } from '@presentation/theme/ThemeContext'
+import { themeColor } from '@presentation/theme/themeColor'
 
 type GraphDimension = '2d' | '3d'
 
@@ -37,7 +40,7 @@ function endpointId(endpoint: string | number | { id?: string | number } | undef
   return String(endpoint ?? '')
 }
 
-function createLabelSprite(text: string, isMateria: boolean): THREE.Sprite {
+function createLabelSprite(text: string, isMateria: boolean, theme: Theme): THREE.Sprite {
   const shortText = text.length > 26 ? `${text.slice(0, 24)}…` : text
   const fontSize = isMateria ? 34 : 28
   const font = `${isMateria ? '600' : '400'} ${fontSize}px Inter, system-ui, sans-serif`
@@ -55,7 +58,7 @@ function createLabelSprite(text: string, isMateria: boolean): THREE.Sprite {
     ctx.font = font
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillStyle = isMateria ? '#f7f4ff' : '#d8d2e8'
+    ctx.fillStyle = themeColor(isMateria ? '#f7f4ff' : '#d8d2e8', theme)
     ctx.fillText(shortText, canvas.width / 2, canvas.height / 2)
   }
 
@@ -80,6 +83,8 @@ export default function KnowledgeGraph({
   onSelectNote,
   onSelectMateria,
 }: KnowledgeGraphProps) {
+  const theme = useTheme()
+  const c = (hex: string) => themeColor(hex, theme)
   const stageRef = useRef<HTMLDivElement>(null)
   const fg2dRef = useRef<ForceGraph2DMethods<NodeObject2D<GraphNode>, LinkObject2D<GraphNode, GraphEdge>> | undefined>(undefined)
   const fg3dRef = useRef<ForceGraph3DMethods<NodeObject3D<GraphNode>, LinkObject3D<GraphNode, GraphEdge>> | undefined>(undefined)
@@ -168,20 +173,20 @@ export default function KnowledgeGraph({
   }
 
   const render3DNodeLabel = useCallback(
-    (node: NodeObject3D<GraphNode>) => createLabelSprite(node.label, node.kind === 'materia'),
-    [],
+    (node: NodeObject3D<GraphNode>) => createLabelSprite(node.label, node.kind === 'materia', theme),
+    [theme],
   )
 
   return (
     <GlowCard className="memory-graph-card" bodyClassName="memory-graph-body">
       <div className="memory-graph-topbar">
         <div className="memory-graph-legend" aria-label="Leyenda del grafo">
-          <span><i style={{ background: MATERIA_COLOR }} /> Materia</span>
-          <span><i style={{ background: NODE_COLORS.concepto }} /> Concepto</span>
-          <span><i style={{ background: NODE_COLORS.duda }} /> Duda</span>
-          <span><i style={{ background: NODE_COLORS.fecha }} /> Fecha</span>
-          <span><i style={{ background: NODE_COLORS.ejercicio }} /> Ejercicio</span>
-          <span><i style={{ background: NODE_COLORS.resumen }} /> Resumen</span>
+          <span><i style={{ background: c(MATERIA_COLOR) }} /> Materia</span>
+          <span><i style={{ background: c(NODE_COLORS.concepto) }} /> Concepto</span>
+          <span><i style={{ background: c(NODE_COLORS.duda) }} /> Duda</span>
+          <span><i style={{ background: c(NODE_COLORS.fecha) }} /> Fecha</span>
+          <span><i style={{ background: c(NODE_COLORS.ejercicio) }} /> Ejercicio</span>
+          <span><i style={{ background: c(NODE_COLORS.resumen) }} /> Resumen</span>
         </div>
 
         <div className="memory-graph-controls">
@@ -225,7 +230,7 @@ export default function KnowledgeGraph({
               const x = node.x ?? 0
               const y = node.y ?? 0
               const radius = node.kind === 'materia' ? 9 + Math.min(node.degree, 5) : 5 + Math.min(node.degree, 4) * 0.7
-              const color = getNodeColor(node)
+              const color = c(getNodeColor(node))
               const emphasized = isNodeEmphasized(node)
               const isHovered = hoveredId === node.id
 
@@ -246,7 +251,7 @@ export default function KnowledgeGraph({
 
               if (isHovered) {
                 ctx.lineWidth = 1.8 / globalScale
-                ctx.strokeStyle = '#ffffff'
+                ctx.strokeStyle = c('#ffffff')
                 ctx.stroke()
               }
 
@@ -254,7 +259,7 @@ export default function KnowledgeGraph({
               ctx.font = `${node.kind === 'materia' ? '600' : '400'} ${fontSize}px Inter, system-ui, sans-serif`
               ctx.textAlign = 'center'
               ctx.textBaseline = 'top'
-              ctx.fillStyle = node.kind === 'materia' || isHovered ? '#f3f1fa' : '#c6c1d4'
+              ctx.fillStyle = node.kind === 'materia' || isHovered ? c('#f3f1fa') : c('#c6c1d4')
               const shortLabel = node.label.length > 26 ? `${node.label.slice(0, 24)}…` : node.label
               ctx.fillText(shortLabel, x, y + radius + 5 / globalScale)
               ctx.restore()
@@ -263,9 +268,9 @@ export default function KnowledgeGraph({
               const s = endpointId(link.source)
               const t = endpointId(link.target)
               const touches = hoveredId !== null && (s === hoveredId || t === hoveredId)
-              if (touches) return '#c4a8f3cc'
-              if (hoveredId !== null) return '#ffffff10'
-              return link.kind === 'concepto' ? '#c4a8f344' : '#ffffff26'
+              if (touches) return c('#c4a8f3cc')
+              if (hoveredId !== null) return c('#ffffff10')
+              return link.kind === 'concepto' ? c('#c4a8f344') : c('#ffffff26')
             }}
             linkWidth={(link) => {
               const s = endpointId(link.source)
@@ -278,7 +283,7 @@ export default function KnowledgeGraph({
               return hoveredId !== null && (s === hoveredId || t === hoveredId) ? 2 : 0
             }}
             linkDirectionalParticleWidth={2.5}
-            linkDirectionalParticleColor={() => '#d8c2ff'}
+            linkDirectionalParticleColor={() => c('#d8c2ff')}
             onNodeClick={(node) => handleNodeClick(node)}
             onNodeHover={(node) => setHoveredId(node ? node.id : null)}
             cooldownTicks={100}
@@ -295,8 +300,8 @@ export default function KnowledgeGraph({
             nodeVal={(node) => (node.kind === 'materia' ? 10 + node.degree * 1.5 : 3.5 + node.degree * 0.7)}
             nodeOpacity={0.92}
             nodeColor={(node) => {
-              const base = getNodeColor(node)
-              return isNodeEmphasized(node) ? base : '#3a3548'
+              const base = c(getNodeColor(node))
+              return isNodeEmphasized(node) ? base : c('#3a3548')
             }}
             nodeThreeObjectExtend={true}
             nodeThreeObject={render3DNodeLabel}
@@ -304,8 +309,8 @@ export default function KnowledgeGraph({
               const s = endpointId(link.source)
               const t = endpointId(link.target)
               const touches = hoveredId !== null && (s === hoveredId || t === hoveredId)
-              if (touches) return '#d4bdfb'
-              return link.kind === 'concepto' ? '#a984f2' : '#6c6582'
+              if (touches) return c('#d4bdfb')
+              return link.kind === 'concepto' ? c('#a984f2') : c('#6c6582')
             }}
             linkOpacity={0.42}
             linkWidth={(link) => {
@@ -316,7 +321,7 @@ export default function KnowledgeGraph({
             linkDirectionalParticles={(link) => (link.kind === 'concepto' ? 1 : 0)}
             linkDirectionalParticleWidth={1.6}
             linkDirectionalParticleSpeed={0.004}
-            linkDirectionalParticleColor={() => '#c4a8f3'}
+            linkDirectionalParticleColor={() => c('#c4a8f3')}
             onNodeClick={(node) => handleNodeClick(node)}
             onNodeHover={(node) => setHoveredId(node ? node.id : null)}
           />

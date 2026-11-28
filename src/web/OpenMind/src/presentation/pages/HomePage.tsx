@@ -23,8 +23,13 @@ import MyMemoriesSection from '@presentation/components/MyMemoriesSection'
 import BrainModel from '@presentation/components/BrainModel'
 import PillTabs from '@presentation/components/PillTabs'
 import PricingSection from '@presentation/components/PricingSection'
+import ThemeToggle from '@presentation/components/ThemeToggle'
+import { themeColor } from '@presentation/theme/themeColor'
+import type { Theme } from '@domain/entities/Theme'
 
 interface HomePageProps {
+  theme: Theme
+  onToggleTheme: () => void
   project: ProjectInfo
   guides: readonly IntegrationGuide[]
   clients: readonly ConnectClient[]
@@ -66,6 +71,8 @@ function tabFromHash(hasPendingPaymentReturn: boolean): TabId {
 }
 
 export default function HomePage({
+  theme,
+  onToggleTheme,
   project,
   guides,
   clients,
@@ -120,7 +127,7 @@ export default function HomePage({
   return (
     <>
       <div className="page-background" aria-hidden="true">
-        <DotGrid baseColor="#3a3446" activeColor="#ffffff" dotSize={5} gap={18} proximity={140} shockRadius={320} shockStrength={5} />
+        <DotGrid baseColor={themeColor('#3a3446', theme)} activeColor={themeColor('#ffffff', theme)} dotSize={5} gap={18} proximity={140} shockRadius={320} shockStrength={5} />
       </div>
       <a className="skip-link" href="#contenido">Saltar al contenido</a>
       <header className="site-header">
@@ -137,6 +144,7 @@ export default function HomePage({
               onSelect={selectTab}
               onKeyDown={handleTabKeyDown}
             />
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             <button type="button" className="button button-secondary header-cta" onClick={() => selectTab('mis-memorias')}>Mis Memorias</button>
             <button type="button" className="button button-primary header-cta" onClick={() => selectTab('conectar')}>Conectar mi IA</button>
           </div>

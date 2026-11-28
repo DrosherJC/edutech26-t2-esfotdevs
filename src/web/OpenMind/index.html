@@ -7,6 +7,15 @@
     <meta name="description" content="OpenMind: una memoria compartida para aprender con la IA que prefieras." />
     <meta name="theme-color" content="#08080d" />
     <title>OpenMind</title>
+    <script>
+      // Aplica el tema antes de pintar para que no parpadee.
+      try {
+        var t = localStorage.getItem('openmind-tema')
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        document.documentElement.dataset.theme = t
+        if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f2f2f7')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

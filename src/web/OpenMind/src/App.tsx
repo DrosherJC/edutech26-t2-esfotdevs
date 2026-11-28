@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { BuildContentTreeUseCase } from '@application/use-cases/BuildContentTreeUseCase'
 import { BuildKnowledgeGraphUseCase } from '@application/use-cases/BuildKnowledgeGraphUseCase'
 import { CalculateUsagePriceUseCase } from '@application/use-cases/CalculateUsagePriceUseCase'
@@ -10,6 +11,9 @@ import { GetProjectInfoUseCase } from '@application/use-cases/GetProjectInfoUseC
 import { GetUsageBalanceUseCase } from '@application/use-cases/GetUsageBalanceUseCase'
 import { GetStudentMemoryUseCase } from '@application/use-cases/GetStudentMemoryUseCase'
 import { StudentSessionUseCase } from '@application/use-cases/StudentSessionUseCase'
+import { ThemePreferenceUseCase } from '@application/use-cases/ThemePreferenceUseCase'
+import type { Theme } from '@domain/entities/Theme'
+import { BrowserThemeRepository } from '@infrastructure/repositories/BrowserThemeRepository'
 import { StaticConnectClientRepository } from '@infrastructure/repositories/StaticConnectClientRepository'
 import { StaticIntegrationGuideRepository } from '@infrastructure/repositories/StaticIntegrationGuideRepository'
 import { StaticProjectRepository } from '@infrastructure/repositories/StaticProjectRepository'
@@ -18,6 +22,7 @@ import { SupabaseAuthRepository } from '@infrastructure/repositories/SupabaseAut
 import { SupabaseMemoryRepository } from '@infrastructure/repositories/SupabaseMemoryRepository'
 import { SupabaseUsageRepository } from '@infrastructure/repositories/SupabaseUsageRepository'
 import HomePage from '@presentation/pages/HomePage'
+import { ThemeContext } from '@presentation/theme/ThemeContext'
 import './App.css'
 
 const getProjectInfoUseCase = new GetProjectInfoUseCase(new StaticProjectRepository())
@@ -35,9 +40,22 @@ const getPaymentGatewayStatusUseCase = new GetPaymentGatewayStatusUseCase(paymen
 const resolvePaymentReturnUseCase = new ResolvePaymentReturnUseCase(paymentGateway)
 const getUsageBalanceUseCase = new GetUsageBalanceUseCase(new SupabaseUsageRepository())
 
+const themePreferenceUseCase = new ThemePreferenceUseCase(new BrowserThemeRepository())
+
 export default function App() {
+  const [theme, setTheme] = useState<Theme>(() => themePreferenceUseCase.current())
+
+  function toggleTheme() {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark'
+    themePreferenceUseCase.set(next)
+    setTheme(next)
+  }
+
   return (
+    <ThemeContext.Provider value={theme}>
     <HomePage
+      theme={theme}
+      onToggleTheme={toggleTheme}
       project={getProjectInfoUseCase.execute()}
       guides={getIntegrationGuidesUseCase.execute()}
       clients={getConnectClientsUseCase.execute()}
@@ -51,5 +69,6 @@ export default function App() {
       resolvePaymentReturnUseCase={resolvePaymentReturnUseCase}
       getUsageBalanceUseCase={getUsageBalanceUseCase}
     />
+    </ThemeContext.Provider>
   )
 }

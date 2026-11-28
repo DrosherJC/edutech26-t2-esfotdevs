@@ -3,6 +3,22 @@ import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei'
 import brainModelUrl from '@/assets/cerebro-red.glb?url'
+import type { Theme } from '@domain/entities/Theme'
+import { useTheme } from '@presentation/theme/ThemeContext'
+
+// Color por parte del modelo (nombre del material en el .glb) y por tema.
+const PALETA: Record<Theme, Record<string, { color: string; emissive: string; intensity: number }>> = {
+  dark: {
+    Nodos: { color: '#e879f9', emissive: '#d946ef', intensity: 1.6 },
+    Conexiones: { color: '#a78bfa', emissive: '#8b5cf6', intensity: 0.9 },
+    Surcos: { color: '#c084fc', emissive: '#a855f7', intensity: 1.1 },
+  },
+  light: {
+    Nodos: { color: '#a21caf', emissive: '#c026d3', intensity: 0.35 },
+    Conexiones: { color: '#6d28d9', emissive: '#7c3aed', intensity: 0.25 },
+    Surcos: { color: '#7e22ce', emissive: '#9333ea', intensity: 0.3 },
+  },
+}
 
 interface BrainSceneProps {
   speed?: number
@@ -11,6 +27,7 @@ interface BrainSceneProps {
 function BrainScene({ speed = 0.25 }: BrainSceneProps) {
   const groupRef = useRef<THREE.Group>(null)
   const { scene } = useGLTF(brainModelUrl)
+  const theme = useTheme()
 
   const normalizedModel = useMemo(() => {
     const clone = scene.clone(true)
@@ -21,13 +38,25 @@ function BrainScene({ speed = 0.25 }: BrainSceneProps) {
     box.getCenter(center)
 
     const maxAxis = Math.max(size.x, size.y, size.z)
-    const targetSize = 2.88
+    const targetSize = 3.35
     const scale = maxAxis > 0 ? targetSize / maxAxis : 1
 
     clone.scale.setScalar(scale)
     clone.position.set(-center.x * scale, -center.y * scale, -center.z * scale)
+
+    clone.traverse((objeto) => {
+      if (!(objeto instanceof THREE.Mesh) || !(objeto.material instanceof THREE.MeshStandardMaterial)) return
+      const tono = PALETA[theme][objeto.material.name]
+      if (!tono) return
+      const material = objeto.material.clone()
+      material.color.set(tono.color)
+      material.emissive.set(tono.emissive)
+      material.emissiveIntensity = tono.intensity
+      material.toneMapped = theme === 'light'
+      objeto.material = material
+    })
     return clone
-  }, [scene])
+  }, [scene, theme])
 
   useFrame((state, delta) => {
     if (!groupRef.current) return
@@ -51,20 +80,22 @@ interface BrainModelProps {
 }
 
 export default function BrainModel({ className = '', speed = 0.25 }: BrainModelProps) {
+  const theme = useTheme()
+  const claro = theme === 'light'
   return (
     <div
-      className={className}
-      style={{ width: '100%', height: 'clamp(460px, 70vh, 660px)', background: 'transparent' }}
+      className={`brain-model ${className}`.trim()}
+      style={{ width: '100%', height: 'clamp(28rem, calc(100svh - 7rem), 46rem)' }}
     >
       <Canvas
         camera={{ position: [0, 0, 5.2], fov: 42 }}
         dpr={[1, 2]}
         gl={{ alpha: true, antialias: true }}
       >
-        <ambientLight intensity={0.9} />
-        <directionalLight position={[5, 6, 5]} intensity={1.8} color="#ffffff" />
-        <directionalLight position={[-5, -3, -4]} intensity={1.2} color="#c4a8f3" />
-        <pointLight position={[0, 3, 4]} intensity={1.1} color="#a984f2" />
+        <ambientLight intensity={claro ? 1.1 : 0.5} />
+        <directionalLight position={[5, 6, 5]} intensity={claro ? 1.4 : 1} color={claro ? '#ffffff' : '#f0abfc'} />
+        <directionalLight position={[-5, -3, -4]} intensity={1.2} color={claro ? '#7c3aed' : '#8b5cf6'} />
+        <pointLight position={[0, 3, 4]} intensity={claro ? 0.6 : 1.4} color={claro ? '#c026d3' : '#d946ef'} />
         <Suspense fallback={null}>
           <BrainScene speed={speed} />
         </Suspense>
