@@ -29,6 +29,10 @@
             {
               "name": "materia",
               "type": "string"
+            },
+            {
+              "name": "pendientes",
+              "type": "array"
             }
           ]
         }
@@ -162,6 +166,12 @@
             }
           }
         }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "RWFDg4dsvh3tLLdc",
+          "name": "GitHub account"
+        }
       }
     },
     {
@@ -183,6 +193,12 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ message: 'docs(' + $('Preparar rutas').item.json.carpeta + '): nota ' + $('Entrada').item.json.ruta_vault, content: $('Entrada').item.json.nota_md.base64Encode(), branch: 'main', ...($json.statusCode === 200 ? { sha: $json.body.sha } : {}) }) }}",
         "options": {}
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "RWFDg4dsvh3tLLdc",
+          "name": "GitHub account"
+        }
       }
     },
     {
@@ -206,6 +222,12 @@
               "neverError": true
             }
           }
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "RWFDg4dsvh3tLLdc",
+          "name": "GitHub account"
         }
       }
     },
@@ -265,6 +287,12 @@
             }
           }
         }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "RWFDg4dsvh3tLLdc",
+          "name": "GitHub account"
+        }
       }
     },
     {
@@ -273,8 +301,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2016,
-        80
+        3360,
+        300
       ],
       "executeOnce": true,
       "parameters": {
@@ -329,6 +357,178 @@
               "type": "string"
             }
           ]
+        }
+      }
+    },
+    {
+      "id": "a1f0c2d4-0001-4c6e-9b1a-2f3e4d5c6b01",
+      "name": "Notas por estudiar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2016,
+        300
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "pen",
+              "name": "pendientes",
+              "value": "={{ $('Entrada').first().json.pendientes || [] }}",
+              "type": "array"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1f0c2d4-0002-4c6e-9b1a-2f3e4d5c6b02",
+      "name": "Una por pendiente",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        300
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "fieldToSplitOut": "pendientes",
+        "include": "noOtherFields",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1f0c2d4-0003-4c6e-9b1a-2f3e4d5c6b03",
+      "name": "Hay pendiente",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2464,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ruta || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1f0c2d4-0004-4c6e-9b1a-2f3e4d5c6b04",
+      "name": "Leer pendiente en GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2688,
+        220
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/brsm2005/edutech26-t2-esfotdevs/contents/vaults/{{ $('Preparar rutas').first().json.carpeta }}/{{ $json.ruta }}?ref=main",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "RWFDg4dsvh3tLLdc",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "id": "a1f0c2d4-0005-4c6e-9b1a-2f3e4d5c6b05",
+      "name": "Falta el pendiente",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2912,
+        220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 404,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1f0c2d4-0006-4c6e-9b1a-2f3e4d5c6b06",
+      "name": "Crear pendiente en GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3136,
+        140
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://api.github.com/repos/brsm2005/edutech26-t2-esfotdevs/contents/vaults/{{ $('Preparar rutas').first().json.carpeta }}/{{ $('Una por pendiente').item.json.ruta }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: 'docs(' + $('Preparar rutas').first().json.carpeta + '): por estudiar ' + $('Una por pendiente').item.json.ruta, content: $('Una por pendiente').item.json.md.base64Encode(), branch: 'main' }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "RWFDg4dsvh3tLLdc",
+          "name": "GitHub account"
         }
       }
     }
@@ -429,7 +629,7 @@
         ],
         [
           {
-            "node": "Respuesta",
+            "node": "Notas por estudiar",
             "type": "main",
             "index": 0
           }
@@ -437,6 +637,86 @@
       ]
     },
     "Crear silabo en GitHub": {
+      "main": [
+        [
+          {
+            "node": "Notas por estudiar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notas por estudiar": {
+      "main": [
+        [
+          {
+            "node": "Una por pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una por pendiente": {
+      "main": [
+        [
+          {
+            "node": "Hay pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hay pendiente": {
+      "main": [
+        [
+          {
+            "node": "Leer pendiente en GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer pendiente en GitHub": {
+      "main": [
+        [
+          {
+            "node": "Falta el pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falta el pendiente": {
+      "main": [
+        [
+          {
+            "node": "Crear pendiente en GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear pendiente en GitHub": {
       "main": [
         [
           {

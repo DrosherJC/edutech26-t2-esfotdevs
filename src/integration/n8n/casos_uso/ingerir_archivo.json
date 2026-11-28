@@ -592,7 +592,8 @@
             "materia": "={{ $('Armar ruta del archivo').first().json.materia }}",
             "tipo": "={{ $json.tipo }}",
             "conceptos": "={{ ($json.conceptos || []).join(', ') }}",
-            "fuente": "archivo"
+            "fuente": "archivo",
+            "materia_nueva": true
           },
           "matchingColumns": [],
           "schema": [
@@ -658,6 +659,15 @@
               "display": true,
               "canBeUsedToMatch": true,
               "type": "string"
+            },
+            {
+              "id": "materia_nueva",
+              "displayName": "materia_nueva",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
             }
           ]
         },
