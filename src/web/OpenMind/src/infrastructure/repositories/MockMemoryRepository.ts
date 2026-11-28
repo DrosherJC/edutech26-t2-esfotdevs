@@ -3,10 +3,10 @@ import type { MemoryRepository } from '@domain/repositories/MemoryRepository'
 import { mockMemoryNotes } from '@infrastructure/data/mockMemoryData'
 
 export class MockMemoryRepository implements MemoryRepository {
-  getStudentMemory(email: string): StudentMemory {
+  async getStudentMemory(): Promise<StudentMemory> {
     return {
       profile: {
-        email,
+        email: 'demo@openmind.test',
         estudiante: 'EST-003',
         vault: 'vault-02',
         creadoEn: '2026-11-26T14:00:00Z',

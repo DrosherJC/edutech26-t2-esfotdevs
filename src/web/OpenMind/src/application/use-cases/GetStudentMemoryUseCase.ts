@@ -8,7 +8,7 @@ export class GetStudentMemoryUseCase {
     this.memoryRepository = memoryRepository
   }
 
-  execute(email: string): StudentMemory {
-    return this.memoryRepository.getStudentMemory(email)
+  execute(): Promise<StudentMemory | null> {
+    return this.memoryRepository.getStudentMemory()
   }
 }
