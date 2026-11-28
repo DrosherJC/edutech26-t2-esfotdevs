@@ -71,6 +71,7 @@ OpenMind es un **servidor MCP**: cualquier IA compatible con MCP (ChatGPT, Gemin
 - **Cuenta propia, sin fricción:** al conectar, la IA abre la página de OpenMind; el estudiante entra con Google o con un enlace a su correo y pulsa **Permitir** (OAuth 2.1 de Supabase). Su código `EST-xxx` se crea solo. Nadie necesita cuenta de n8n.
 - **Un grafo que crece solo:** cada estudiante tiene su vault de Obsidian. Cada concepto se enlaza a la nota que ya existe; si aún no hay nota, se crea una **por estudiar**, así el grafo muestra lo que sabe y lo que le falta.
 - **Web:** [openmind-epn.vercel.app](https://openmind-epn.vercel.app) explica cómo conectar cada IA y tiene **Mis memorias**, con el grafo 2D/3D, el explorador y las notas del estudiante.
+- **Gratis todos los días:** cada cuenta tiene **3 horas de uso gratis al día** (se renuevan a medianoche, hora de Ecuador). Quien necesita más compra **horas extra a $3** con Stripe; no vencen y solo se gastan después de las gratis del día. Al agotarse, el MCP deja de responder y la IA avisa cuándo se renuevan; la memoria nunca se pierde. **Precios** y **Mis memorias** muestran el tiempo que queda (hallazgo 6: la mayoría no puede pagar una IA).
 - **Reglas de calidad en el servidor:** la materia se valida contra las del estudiante (si la IA manda el tema en vez de la asignatura, se le responde con las materias válidas para que corrija), máximo 4 conceptos por nota y una nota con el mismo título reemplaza a la anterior en vez de duplicarse.
 
 ### Recorrido de una nota
@@ -91,7 +92,10 @@ flowchart TB
         WM --> EF[Edge Function mcp<br/>Supabase]
         EF -->|token del estudiante| WH[mcp_supabase<br/>webhook n8n]
         IA2[IA con cuenta n8n] --> MT[mcp_servidor<br/>MCP Server Trigger]
-        WEB[Web · Mis memorias] -->|mi_memoria| SB
+        WEB[Web · Mis memorias y Precios] -->|mi_memoria · mi_uso| SB
+        WEB -->|horas extra| ST[api/create-checkout-session<br/>Vercel + Stripe]
+        ST -->|acreditar_horas| SB
+        EF -->|consumir_uso_mcp| SB
     end
 
     subgraph C[Casos de uso]
@@ -124,7 +128,7 @@ flowchart TB
 | **Dominio** | Nota, Materia, Concepto, Sílabo. Reglas: qué guardar, máximo 4 conceptos, materia = asignatura, ruta `materias/<materia>/<tipo>/<titulo>.md`, enlaces `[[slug\|Nombre]]` |
 | **Casos de uso** | `guardar_nota`, `buscar_memoria`, `listar_temas`, `ingerir_archivo` |
 | **Adaptadores** | `repo_notas`, `repo_usuarios`, `repo_archivos` (Supabase), `proveedor_llm` (modelos), `vault` (GitHub) |
-| **Entradas** | `openmind-epn.vercel.app/mcp` → Edge Function `mcp` → webhook `mcp_supabase` (login de Supabase); `mcp_servidor` (MCP Server Trigger de n8n); web |
+| **Entradas** | `openmind-epn.vercel.app/mcp` → Edge Function `mcp` (login de Supabase y control de horas) → webhook `mcp_supabase`; `mcp_servidor` (MCP Server Trigger de n8n); web |
 
 **Por qué importa:**
 - **Cambiar de modelo no toca la lógica:** el modelo de respaldo vive solo en `proveedor_llm`. Los embeddings usan siempre un único modelo (`text-embedding-3-small`) para que las búsquedas sean comparables.
@@ -147,15 +151,16 @@ src/
 ├── integration/
 │   ├── supabase/
 │   │   ├── schema.sql     esquema completo (tablas, funciones, triggers, RLS)
-│   │   ├── migraciones/   cambios aplicados en orden (001 a 011)
-│   │   └── functions/mcp/ servidor MCP con login OAuth 2.1 (Edge Function)
+│   │   ├── migraciones/   cambios aplicados en orden (001 a 013)
+│   │   └── functions/mcp/ servidor MCP con login OAuth 2.1 y control de horas (Edge Function)
 │   ├── vault/             vault de ejemplo (POO)
 │   └── info.md            notas de integración
 └── web/OpenMind/          web en React + Vite, también con Clean Architecture
+    ├── api/               endpoint serverless de Stripe: crea el pago y acredita las horas
     ├── src/domain/        entidades (MemoryNote, StudentMemory, KnowledgeGraph…) y contratos de repositorios
-    ├── src/application/   casos de uso (GetStudentMemory, StudentSession, BuildKnowledgeGraph…)
-    ├── src/infrastructure/  repositorios de Supabase (sesión y mi_memoria), datos estáticos y mock
-    ├── src/presentation/  páginas y componentes: guía de conexión, Mis memorias, grafo 2D/3D
+    ├── src/application/   casos de uso (GetStudentMemory, StudentSession, CalculateUsagePrice, StartUsageCheckout…)
+    ├── src/infrastructure/  repositorios de Supabase (sesión, mi_memoria, mi_uso), pasarela de Stripe, datos estáticos
+    ├── src/presentation/  páginas y componentes: guía de conexión, Mis memorias, grafo 2D/3D, Precios
     └── public/oauth/consent/  página de inicio de sesión y consentimiento OAuth
 vaults/vault-01..10/       un vault de Obsidian por estudiante, donde n8n escribe las notas
 ```
@@ -170,6 +175,7 @@ vaults/vault-01..10/       un vault de Obsidian por estudiante, donde n8n escrib
 | Modelos | Embeddings `text-embedding-3-small`; `gpt-5-mini` con Gemini de respaldo (Gateway credits de n8n) |
 | Notas y grafo | Repositorio GitHub (Markdown) + Obsidian con Obsidian Git |
 | Web | React + Vite en Vercel, que además publica el MCP en `/mcp` y sus metadatos OAuth en la raíz |
+| Pagos | Stripe Checkout, desde un endpoint serverless de Vercel |
 
 ## 6. Cómo correrlo
 
@@ -196,6 +202,7 @@ vaults/vault-01..10/       un vault de Obsidian por estudiante, donde n8n escrib
    - Credenciales: *Supabase API* (service role) y *GitHub API* (token clásico con `public_repo`); los modelos usan Gateway credits.
    - Publicar los workflows.
 5. **Web:** `cd src/web/OpenMind && npm install && npm run dev`. Opcional: `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. Para producción, desplegar en Vercel (framework Vite).
+   - *Pagos:* en Vercel, `VITE_STRIPE_PUBLISHABLE_KEY`, `VITE_STRIPE_CHECKOUT_URL` (`/api/create-checkout-session`) y `VITE_STRIPE_CURRENCY`; y solo en el servidor `STRIPE_SECRET_KEY` y `SUPABASE_SERVICE_ROLE_KEY` (para acreditar las horas). Ver `.env.example`.
 6. **Obsidian:** clonar el repo, abrir `vaults/vault-XX` como vault e instalar el plugin Obsidian Git, que baja las notas nuevas cada minuto.
 
 ## 7. Datos y privacidad
@@ -203,6 +210,8 @@ vaults/vault-01..10/       un vault de Obsidian por estudiante, donde n8n escrib
 - Solo usamos datos sintéticos (ver `data/README.md`) y códigos en vez de nombres (EST-001, DOC-001).
 - La memoria de cada estudiante está separada por su código. Las tablas tienen RLS sin políticas públicas; n8n entra con la clave de servicio y la web solo lee mediante `mi_memoria()`, que toma el correo del token de sesión, nunca de un parámetro.
 - Las IAs reciben tokens OAuth que guardan y renuevan por su cuenta; ningún token queda a la vista del estudiante.
+- Para medir las horas solo se guarda el correo, la herramienta usada y los segundos (`uso_mcp`), nunca el contenido.
+- Pagos: los datos de la tarjeta los maneja Stripe. El servidor toma el correo del token de sesión y calcula el monto él mismo; nunca confía en lo que manda el navegador.
 - **Atención:** en esta demo los vaults viven en un repositorio público, así que las notas son visibles en GitHub. En una implementación real, cada vault iría en un repositorio privado.
 - Para menores de edad: sin datos personales identificables, consentimiento del representante y opción de borrar toda la memoria.
 
@@ -212,18 +221,21 @@ vaults/vault-01..10/       un vault de Obsidian por estudiante, donde n8n escrib
 - De los archivos se guarda el texto que la IA extrae, no el archivo original: MCP no transporta archivos binarios.
 - Hay 10 vaults; desde la cuenta 11 las notas se guardan en Supabase y se ven en la web, pero no en Obsidian.
 - Los conectores personalizados dependen del plan de cada IA (en ChatGPT, modo desarrollador).
+- El tiempo de uso es una estimación: se suma el tiempo entre llamadas a las herramientas (si pasan más de 15 minutos, cuenta 1 minuto).
+- Las horas compradas se acreditan cuando Stripe devuelve al estudiante a la web; si cierra la pestaña antes de volver, el cobro queda en Stripe pero las horas no se suman solas (falta el webhook).
 
 **Próximos pasos:**
 - Formulario para que el docente suba el sílabo y las diapositivas originales.
 - Adaptador para OneDrive institucional (hallazgo 2).
 - Vaults privados por estudiante.
+- Webhook de Stripe para acreditar las horas aunque el estudiante no vuelva a la web.
 
 ## 9. Equipo
 
 | Integrante | GitHub | Rol |
 |---|---|---|
 | Bryan Rodrigo Salvador Martínez (capitán) | [@bryan13092005](https://github.com/bryan13092005) | Producto |
-| Milka Elizabeth Borja Quinto | [@Milka-Borja](https://github.com/Milka-Borja) | Automatización (n8n, MCP, chat) |
+| Milka Elizabeth Borja Quinto | [@Milka-Borja](https://github.com/Milka-Borja) | Automatización (n8n, MCP) |
 | Carlos Daniel Puente Castro | [@mangodev-hub](https://github.com/mangodev-hub) | Construcción |
 | José Eduardo Buñay Cóndor | [@DrosherJC](https://github.com/DrosherJC) | Datos e IA (Supabase, pgvector, prompts) |
 | Lubswer Catagña | [@Lubswer](https://github.com/Lubswer) | Pitch |
