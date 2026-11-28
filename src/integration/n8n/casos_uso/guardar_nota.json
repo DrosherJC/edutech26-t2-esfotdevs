@@ -41,6 +41,10 @@
             {
               "name": "fuente",
               "type": "string"
+            },
+            {
+              "name": "materia_nueva",
+              "type": "boolean"
             }
           ]
         }
@@ -92,7 +96,7 @@
             {
               "id": "con",
               "name": "conceptos",
-              "value": "={{ [...new Set(String($json.conceptos || '').split(',').map(c => c.trim()).filter(Boolean))].join(', ') }}",
+              "value": "={{ [...new Set(String($json.conceptos || '').split(',').map(c => c.trim()).filter(Boolean))].slice(0, 4).join(', ') }}",
               "type": "string"
             },
             {
@@ -100,6 +104,12 @@
               "name": "texto",
               "value": "={{ ($json.contenido || '').trim() }}",
               "type": "string"
+            },
+            {
+              "id": "nue",
+              "name": "materia_nueva",
+              "value": "={{ $json.materia_nueva === true || String($json.materia_nueva).toLowerCase() === 'true' }}",
+              "type": "boolean"
             }
           ]
         }
@@ -168,49 +178,12 @@
       }
     },
     {
-      "id": "3f594faf-238f-4b23-bc44-8e21b101e981",
-      "name": "Armar nota y ruta del vault",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.5,
-      "position": [
-        608,
-        128
-      ],
-      "parameters": {
-        "mode": "manual",
-        "includeOtherFields": true,
-        "include": "all",
-        "assignments": {
-          "assignments": [
-            {
-              "id": "ruta",
-              "name": "ruta_vault",
-              "value": "={{ (s => 'materias/' + s($json.materia) + '/' + s($json.titulo) + '.md')(t => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')) }}",
-              "type": "string"
-            },
-            {
-              "id": "cont",
-              "name": "contenido",
-              "value": "={{ $json.titulo }}\n{{ $json.texto }}",
-              "type": "string"
-            },
-            {
-              "id": "md",
-              "name": "nota_md",
-              "value": "={{ (s => ['---', 'materia: ' + $json.materia, 'tipo: ' + $json.tipo, 'fuente: ' + $json.fuente, 'fecha: ' + $now.toFormat('yyyy-MM-dd'), '---', '# ' + $json.titulo, '', $json.texto, '', '## Conceptos relacionados', ...$json.conceptos.split(', ').filter(Boolean).map(c => '- [[' + s(c) + '|' + c + ']]'), '- [[silabo-' + s($json.materia) + '|' + $json.materia + ']]'].join('\\n'))(t => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')) }}",
-              "type": "string"
-            }
-          ]
-        }
-      }
-    },
-    {
       "id": "f026b2cc-a0d1-448e-b69a-b6648ede43c4",
       "name": "Guardar con repo_notas",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        752,
+        1280,
         0
       ],
       "parameters": {
@@ -339,7 +312,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        976,
+        1728,
         0
       ],
       "parameters": {
@@ -502,7 +475,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        1200,
+        1504,
         0
       ],
       "onError": "continueRegularOutput",
@@ -521,7 +494,8 @@
             "estudiante": "={{ $('Armar nota y ruta del vault').item.json.estudiante }}",
             "ruta_vault": "={{ $('Armar nota y ruta del vault').item.json.ruta_vault }}",
             "nota_md": "={{ $('Armar nota y ruta del vault').item.json.nota_md }}",
-            "materia": "={{ $('Armar nota y ruta del vault').item.json.materia }}"
+            "materia": "={{ $('Armar nota y ruta del vault').item.json.materia }}",
+            "pendientes": "={{ $('Armar nota y ruta del vault').item.json.pendientes }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -560,11 +534,224 @@
               "display": true,
               "canBeUsedToMatch": true,
               "type": "string"
+            },
+            {
+              "id": "pendientes",
+              "displayName": "pendientes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
             }
           ]
         },
         "options": {}
       }
+    },
+    {
+      "name": "Contexto del estudiante",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        608,
+        128
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zURhh98iIhG9hMQS",
+          "cachedResultName": "repo_notas"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "operacion": "contexto",
+            "estudiante": "={{ $json.estudiante }}",
+            "contenido": "",
+            "materia": "",
+            "tipo": "",
+            "conceptos": "",
+            "fuente": "",
+            "ruta_vault": "",
+            "consulta": "",
+            "limite": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "operacion",
+              "displayName": "operacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "estudiante",
+              "displayName": "estudiante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contenido",
+              "displayName": "contenido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "materia",
+              "displayName": "materia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "conceptos",
+              "displayName": "conceptos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fuente",
+              "displayName": "fuente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ruta_vault",
+              "displayName": "ruta_vault",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "consulta",
+              "displayName": "consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "limite",
+              "displayName": "limite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "065fe4fc-ab8c-44a3-aa97-f4716ea0795e"
+    },
+    {
+      "name": "Armar nota y ruta del vault",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        128
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const r = $('Aplicar reglas de la nota').item.json;\nconst ctx = $json;\nconst slug = (t) => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\n\nconst materias = Array.isArray(ctx.materias) ? ctx.materias : [];\nconst existente = materias.find((m) => slug(m) === slug(r.materia));\nconst materia = existente || r.materia;\nif (!existente && materias.length && !r.materia_nueva) {\n  return { json: { ...r, valida: false, mensaje: `No se guardo: la materia \"${r.materia}\" no existe en la memoria del estudiante. Materias registradas: ${materias.join(', ')}. La materia es la asignatura del silabo, no el tema: si \"${r.materia}\" es un tema, guarda la nota en su materia y vuelve a llamar a guardar_nota. Si de verdad es una asignatura nueva, vuelve a llamar con materia_nueva = true.` } };\n}\n\nconst carpetas = { concepto: 'conceptos', duda: 'dudas', fecha: 'fechas', ejercicio: 'ejercicios', resumen: 'clases' };\nconst sm = slug(materia);\nconst st = slug(r.titulo);\nconst ruta_vault = `materias/${sm}/${carpetas[r.tipo] || 'conceptos'}/${st}.md`;\n\nconst vacias = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'y', 'e', 'en', 'con', 'para', 'por', 'a', 'al', 'un', 'una', 'o']);\nconst raiz = (w) => w.replace(/s$/, '').replace(/e$/, '');\nconst palabras = (s) => s.split('-').filter((w) => w && !vacias.has(w)).map(raiz);\nconst notas = (Array.isArray(ctx.notas) ? ctx.notas : []).filter((n) => n.slug && n.slug !== st);\n\nfunction buscar(cs) {\n  const pc = palabras(cs);\n  let mejor = null;\n  for (const n of notas) {\n    let p = null;\n    const pn = palabras(n.slug);\n    if (n.slug === cs) p = 0;\n    else if (n.slug.startsWith(cs + '-')) p = 1;\n    else if (pc.length && pc.every((w) => pn.includes(w))) p = 2 + pn.length - pc.length;\n    if (p === null) continue;\n    p += (n.materia === materia ? 0 : 0.5) + n.slug.length / 1000;\n    if (!mejor || p < mejor.p) mejor = { slug: n.slug, p };\n  }\n  return mejor ? mejor.slug : null;\n}\n\nconst usados = new Set();\nconst enlaces = [];\nconst pendientes = [];\nfor (const c of String(r.conceptos || '').split(',').map((x) => x.trim()).filter(Boolean)) {\n  const cs = slug(c);\n  if (!cs || cs === st) continue;\n  const encontrada = buscar(cs);\n  const destino = encontrada || cs;\n  if (usados.has(destino)) continue;\n  usados.add(destino);\n  enlaces.push(`- [[${destino}|${c}]]`);\n  if (!encontrada) {\n    pendientes.push({\n      ruta: `materias/${sm}/conceptos/${cs}.md`,\n      md: ['---', `materia: ${materia}`, 'tipo: por-estudiar', '---', `# ${c}`, '', `*Aún no estudiado.* Aparece en: [[${st}|${r.titulo}]]`, '', `- [[silabo-${sm}|${materia}]]`, ''].join('\\n'),\n    });\n  }\n}\n\nconst nota_md = ['---', `materia: ${materia}`, `tipo: ${r.tipo}`, `fuente: ${r.fuente}`, `fecha: ${$now.toFormat('yyyy-MM-dd')}`, '---', `# ${r.titulo}`, '', r.texto, '', '## Conceptos relacionados', ...enlaces, `- [[silabo-${sm}|${materia}]]`].join('\\n');\n\nreturn { json: { ...r, materia, valida: true, mensaje: '', ruta_vault, contenido: `${r.titulo}\\n${r.texto}`, nota_md, pendientes } };\n"
+      },
+      "id": "11d19750-fbc0-41ec-94dd-e36f0f14b0ba"
+    },
+    {
+      "name": "Materia valida",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1056,
+        128
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.valida }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "74f741f6-2f25-430f-900a-92a5968853c8"
+    },
+    {
+      "name": "Rechazar materia",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1280,
+        320
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ok",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "msg",
+              "name": "mensaje",
+              "value": "={{ $json.mensaje }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "ec2ba5a1-2575-45e7-be97-1ae0e9baf52b"
     }
   ],
   "connections": {
@@ -594,7 +781,7 @@
       "main": [
         [
           {
-            "node": "Armar nota y ruta del vault",
+            "node": "Contexto del estudiante",
             "type": "main",
             "index": 0
           }
@@ -602,17 +789,6 @@
         [
           {
             "node": "Rechazar nota vacia",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Armar nota y ruta del vault": {
-      "main": [
-        [
-          {
-            "node": "Guardar con repo_notas",
             "type": "main",
             "index": 0
           }
@@ -675,6 +851,46 @@
         [
           {
             "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contexto del estudiante": {
+      "main": [
+        [
+          {
+            "node": "Armar nota y ruta del vault",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar nota y ruta del vault": {
+      "main": [
+        [
+          {
+            "node": "Materia valida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Materia valida": {
+      "main": [
+        [
+          {
+            "node": "Guardar con repo_notas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rechazar materia",
             "type": "main",
             "index": 0
           }
