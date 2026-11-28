@@ -252,7 +252,8 @@
             "materia": "={{ $json.argumentos.materia || '' }}",
             "tipo": "={{ $json.argumentos.tipo || '' }}",
             "conceptos": "={{ [].concat($json.argumentos.conceptos || []).join(', ') }}",
-            "fuente": "={{ $json.argumentos.fuente || '' }}"
+            "fuente": "={{ $json.argumentos.fuente || '' }}",
+            "materia_nueva": "={{ $json.argumentos.materia_nueva === true || String($json.argumentos.materia_nueva).toLowerCase() === 'true' }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -318,6 +319,15 @@
               "display": true,
               "canBeUsedToMatch": true,
               "type": "string"
+            },
+            {
+              "id": "materia_nueva",
+              "displayName": "materia_nueva",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
             }
           ]
         },
