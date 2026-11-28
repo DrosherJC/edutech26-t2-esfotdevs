@@ -86,6 +86,8 @@ OpenMind es un **servidor MCP**: cualquier IA compatible con MCP (ChatGPT, Gemin
 
 Cada capa es un conjunto de workflows y las dependencias apuntan hacia adentro: las entradas solo llaman casos de uso y los casos de uso solo hablan con adaptadores.
 
+![Arquitectura de OpenMind](docs/arquitectura.png)
+
 ```mermaid
 flowchart TB
     subgraph E[Entradas]
