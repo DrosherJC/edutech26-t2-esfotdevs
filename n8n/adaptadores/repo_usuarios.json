@@ -1,0 +1,55 @@
+{
+  "name": "repo_usuarios",
+  "nodes": [
+    {
+      "id": "3eaa5ae0-6942-44bb-8e85-4183c31b52ad",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [0, 0],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": { "values": [{ "name": "email", "type": "string" }] }
+      }
+    },
+    {
+      "id": "50a146ef-069e-4a92-ae4e-74b45cc526d4",
+      "name": "Estudiante del email en Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [224, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "https://sxiooanldoifxvdjddsy.supabase.co/rest/v1/rpc/estudiante_de_email",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_email: $('Entrada').item.json.email || '' }) }}",
+        "options": { "response": { "response": { "responseFormat": "text" } } }
+      },
+      "credentials": { "supabaseApi": { "id": "rbD8dM4QaVi6JPkL", "name": "Supabase account" } }
+    },
+    {
+      "id": "2dff6c82-5a7d-4af4-89cd-69a689e42abc",
+      "name": "Respuesta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [448, 0],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "id": "est", "name": "estudiante", "value": "={{ (() => { const v = String($json.data ?? '').replace(/^\"|\"$/g, '').trim(); return v === 'null' ? '' : v; })() }}", "type": "string" }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Entrada": { "main": [[{ "node": "Estudiante del email en Supabase", "type": "main", "index": 0 }]] },
+    "Estudiante del email en Supabase": { "main": [[{ "node": "Respuesta", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
