@@ -349,13 +349,13 @@
             {
               "id": "ok",
               "name": "ok",
-              "value": "={{ $json.ok }}",
+              "value": "={{ $('Guardar con repo_notas').item.json.ok }}",
               "type": "boolean"
             },
             {
               "id": "msg",
               "name": "mensaje",
-              "value": "={{ $json.mensaje }}",
+              "value": "={{ $('Guardar con repo_notas').item.json.mensaje }}",
               "type": "string"
             },
             {
@@ -368,6 +368,12 @@
               "id": "md",
               "name": "nota_md",
               "value": "={{ $('Armar nota y ruta del vault').first().json.nota_md }}",
+              "type": "string"
+            },
+            {
+              "id": "vault",
+              "name": "vault",
+              "value": "={{ $json.ok === true ? $json.url : ($json.mensaje || $json.error?.message || 'No se pudo escribir en el vault') }}",
               "type": "string"
             }
           ]
@@ -489,6 +495,76 @@
           ]
         }
       }
+    },
+    {
+      "id": "26c345a7-8c1c-48a8-bbde-f43aadc4cc73",
+      "name": "Escribir en vault",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1200,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Yze8s8PEzV8eHdF3",
+          "cachedResultName": "vault"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estudiante": "={{ $('Armar nota y ruta del vault').item.json.estudiante }}",
+            "ruta_vault": "={{ $('Armar nota y ruta del vault').item.json.ruta_vault }}",
+            "nota_md": "={{ $('Armar nota y ruta del vault').item.json.nota_md }}",
+            "materia": "={{ $('Armar nota y ruta del vault').item.json.materia }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "estudiante",
+              "displayName": "estudiante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ruta_vault",
+              "displayName": "ruta_vault",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "nota_md",
+              "displayName": "nota_md",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "materia",
+              "displayName": "materia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -547,7 +623,7 @@
       "main": [
         [
           {
-            "node": "Respuesta",
+            "node": "Escribir en vault",
             "type": "main",
             "index": 0
           }
@@ -588,6 +664,17 @@
         [
           {
             "node": "Sin acceso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escribir en vault": {
+      "main": [
+        [
+          {
+            "node": "Respuesta",
             "type": "main",
             "index": 0
           }
