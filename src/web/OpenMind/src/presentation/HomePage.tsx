@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react'
+import type { KeyboardEvent } from 'react'
 import type { ChatGptGuideStep, IntegrationGuide, ProjectInfo } from '../domain/project'
+import ChatGptSection from './components/ChatGptSection'
 import IntegrationSection from './components/IntegrationSection'
 import OrbitalSphere from './components/OrbitalSphere'
 
@@ -8,26 +11,93 @@ interface HomePageProps {
   chatGptSteps: readonly ChatGptGuideStep[]
 }
 
+const tabs = [
+  { id: 'inicio', label: 'Inicio' },
+  { id: 'como-funciona', label: 'Qué hacemos' },
+  { id: 'integraciones', label: 'Guía de integración' },
+  { id: 'chatgpt', label: 'Aplastar ChatGPT' },
+  { id: 'limitaciones', label: 'Limitaciones' },
+] as const
+
+type TabId = (typeof tabs)[number]['id']
+
+function tabFromHash(): TabId {
+  const hash = window.location.hash.slice(1)
+  return tabs.find((tab) => tab.id === hash)?.id ?? 'inicio'
+}
+
 export default function HomePage({ project, guides, chatGptSteps }: HomePageProps) {
+  const [activeTab, setActiveTab] = useState<TabId>(tabFromHash)
+
+  useEffect(() => {
+    const syncTab = () => {
+      if (tabs.some((tab) => `#${tab.id}` === window.location.hash) || !window.location.hash) {
+        setActiveTab(tabFromHash())
+      }
+    }
+    window.addEventListener('popstate', syncTab)
+    window.addEventListener('hashchange', syncTab)
+    return () => {
+      window.removeEventListener('popstate', syncTab)
+      window.removeEventListener('hashchange', syncTab)
+    }
+  }, [])
+
+  function selectTab(id: TabId) {
+    if (window.location.hash !== `#${id}`) {
+      window.history.pushState(null, '', `#${id}`)
+    }
+    setActiveTab(id)
+    window.scrollTo({ top: 0 })
+  }
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIndex: number
+    switch (event.key) {
+      case 'ArrowRight': nextIndex = (index + 1) % tabs.length; break
+      case 'ArrowLeft': nextIndex = (index - 1 + tabs.length) % tabs.length; break
+      case 'Home': nextIndex = 0; break
+      case 'End': nextIndex = tabs.length - 1; break
+      default: return
+    }
+    event.preventDefault()
+    selectTab(tabs[nextIndex].id)
+    document.getElementById(`tab-${tabs[nextIndex].id}`)?.focus()
+  }
+
   return (
     <>
       <a className="skip-link" href="#contenido">Saltar al contenido</a>
       <header className="site-header">
         <div className="shell header-inner">
-          <a className="brand" href="#inicio" aria-label="Memoria Abierta, inicio">
+          <a className="brand" href="#inicio" aria-label="Memoria Abierta, inicio" onClick={(event) => { event.preventDefault(); selectTab('inicio') }}>
             <span className="brand-mark" aria-hidden="true"><span /></span>
             <span>memoria<span className="brand-light">abierta</span><span className="brand-dot">.</span></span>
           </a>
-          <nav aria-label="Navegación principal">
-            <a href="#como-funciona">Cómo funciona</a>
-            <a href="#integraciones">Integraciones</a>
-            <a href="#limitaciones">Limitaciones</a>
+          <nav className="site-tabs" aria-label="Secciones de Memoria Abierta">
+            <div role="tablist" aria-label="Secciones de Memoria Abierta">
+              {tabs.map((tab, index) => (
+                <button
+                  type="button"
+                  role="tab"
+                  key={tab.id}
+                  id={`tab-${tab.id}`}
+                  aria-controls={`panel-${tab.id}`}
+                  aria-selected={activeTab === tab.id}
+                  tabIndex={activeTab === tab.id ? 0 : -1}
+                  onClick={() => selectTab(tab.id)}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </nav>
-          <a className="header-link" href="#chatgpt">Conectar ChatGPT <span aria-hidden="true">↗</span></a>
         </div>
       </header>
 
       <main id="contenido">
+        <div role="tabpanel" id="panel-inicio" aria-labelledby="tab-inicio" tabIndex={0} hidden={activeTab !== 'inicio'}>
         <section className="hero" id="inicio">
           <div className="shell hero-inner">
             <div className="hero-copy">
@@ -35,8 +105,8 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
               <h1>Tu conocimiento <em>te acompaña.</em></h1>
               <p className="hero-description">{project.description}</p>
               <div className="hero-actions">
-                <a className="button button-primary" href="#como-funciona">Descubre cómo funciona <span aria-hidden="true">↗</span></a>
-                <a className="text-link" href="#integraciones">Explorar integraciones <span aria-hidden="true">→</span></a>
+                <button type="button" className="button button-primary" onClick={() => selectTab('como-funciona')}>Descubre cómo funciona <span aria-hidden="true">↗</span></button>
+                <button type="button" className="text-link" onClick={() => selectTab('integraciones')}>Explorar integraciones <span aria-hidden="true">→</span></button>
               </div>
               <p className="hero-principle">{project.principle}</p>
             </div>
@@ -50,9 +120,10 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
               />
             </div>
           </div>
-          <div className="shell hero-bottom"><span>MEMORIA QUE CONECTA</span><span>DESLIZA PARA EXPLORAR ↓</span></div>
         </section>
+        </div>
 
+        <div role="tabpanel" id="panel-como-funciona" aria-labelledby="tab-como-funciona" tabIndex={0} hidden={activeTab !== 'como-funciona'}>
         <section className="section shell" id="como-funciona">
           <div className="section-heading">
             <h2>Una memoria, <span>muchas formas de aprender.</span></h2>
@@ -69,25 +140,17 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
             ))}
           </div>
         </section>
+        </div>
 
+        <div role="tabpanel" id="panel-integraciones" aria-labelledby="tab-integraciones" tabIndex={0} hidden={activeTab !== 'integraciones'}>
         <IntegrationSection guides={guides} providers={project.providers} />
+        </div>
 
-        <section className="section shell chatgpt-section" id="chatgpt">
-          <div className="chatgpt-copy">
-            <h2>Conecta tu memoria con <span>ChatGPT.</span></h2>
-            <p>Si ya estudias con ChatGPT, puedes conectar un servidor MCP compatible y acceder a las herramientas de tu memoria.</p>
-            <a className="text-link" href="#limitaciones">Antes de conectar, revisa las limitaciones <span aria-hidden="true">↓</span></a>
-          </div>
-          <ol className="steps">
-            {chatGptSteps.map((step, index) => (
-              <li key={step.title}>
-                <span className="step-number">0{index + 1}</span>
-                <div><h3>{step.title}</h3><p>{step.description}</p></div>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <div role="tabpanel" id="panel-chatgpt" aria-labelledby="tab-chatgpt" tabIndex={0} hidden={activeTab !== 'chatgpt'}>
+        <ChatGptSection steps={chatGptSteps} />
+        </div>
 
+        <div role="tabpanel" id="panel-limitaciones" aria-labelledby="tab-limitaciones" tabIndex={0} hidden={activeTab !== 'limitaciones'}>
         <section className="section section-tinted" id="limitaciones">
           <div className="shell limitations">
             <div><h2>Lo que debes <span>tener en cuenta.</span></h2><p>Una memoria abierta también necesita límites claros.</p></div>
@@ -98,11 +161,12 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
             </div>
           </div>
         </section>
+        </div>
       </main>
       <footer className="shell footer">
-        <a className="brand" href="#inicio">memoria<span className="brand-light">abierta</span><span className="brand-dot">.</span></a>
+        <a className="brand" href="#inicio" onClick={(event) => { event.preventDefault(); selectTab('inicio') }}>memoria<span className="brand-light">abierta</span><span className="brand-dot">.</span></a>
         <p>{project.principle}</p>
-        <a href="#inicio">Volver arriba ↑</a>
+        <a href="#inicio" onClick={(event) => { event.preventDefault(); selectTab('inicio') }}>Volver al inicio ↑</a>
       </footer>
     </>
   )

@@ -13,7 +13,7 @@ export const projectInfo: ProjectInfo = {
   limitations: [
     { title: 'Tú decides qué guardar', description: 'MCP no lee todo el chat automáticamente. La información se guarda mediante sus herramientas.' },
     { title: 'La rotación es para el chat propio', description: 'Los modelos gratuitos rotan en nuestro chat, no dentro de ChatGPT u otras aplicaciones de IA.' },
-    { title: 'ChatGPT necesita un plan compatible', description: 'Los conectores MCP requieren ChatGPT Plus o superior.' },
+    { title: 'ChatGPT necesita un plan compatible', description: 'Plus o superior no garantiza acceso completo a MCP: la disponibilidad depende del plan y de los permisos del espacio de trabajo.' },
   ],
 }
 
@@ -56,7 +56,8 @@ export const integrationGuides: readonly IntegrationGuide[] = [
 ]
 
 export const chatGptGuideSteps: readonly ChatGptGuideStep[] = [
-  { title: 'Comprueba tu plan', description: 'Necesitas ChatGPT Plus o superior para usar conectores MCP.' },
-  { title: 'Conecta el servidor', description: 'En la configuración de conectores de ChatGPT, añade la URL del servidor MCP de Memoria Abierta.' },
-  { title: 'Trabaja con tu memoria', description: 'Usa las herramientas disponibles para guardar notas, buscar recuerdos y listar tus temas.' },
+  { title: 'Copia la URL del servidor MCP', description: 'Obtén la URL HTTPS pública del servidor de tu despliegue. El proyecto aún no proporciona una URL pública de demostración.' },
+  { title: 'Configura la conexión en ChatGPT', description: 'En ChatGPT web, abre Plugins, selecciona «+» y «Add custom MCP server». Añade la URL, configura la autenticación si corresponde y revisa las herramientas detectadas. Necesitas un plan y permisos compatibles.' },
+  { title: 'Pide usar tu memoria', description: 'En una conversación nueva, selecciona el plugin y pide explícitamente guardar una nota con guardar_nota, buscar con buscar_memoria o listar temas con listar_temas. Confirma la acción si ChatGPT lo solicita.' },
+  { title: 'Continúa en otras herramientas', description: 'Conecta otra IA compatible al mismo servidor para consultar la memoria, o abre el vault de notas sincronizado en Obsidian para explorar sus enlaces.' },
 ]
