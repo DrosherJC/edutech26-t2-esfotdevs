@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react'
 import type { BuildContentTreeUseCase } from '@application/use-cases/BuildContentTreeUseCase'
 import type { BuildKnowledgeGraphUseCase } from '@application/use-cases/BuildKnowledgeGraphUseCase'
 import type { GetStudentMemoryUseCase } from '@application/use-cases/GetStudentMemoryUseCase'
+import type { StudentSessionUseCase } from '@application/use-cases/StudentSessionUseCase'
 import type { ConnectClient } from '@domain/entities/ConnectClient'
 import type { IntegrationGuide } from '@domain/entities/IntegrationGuide'
 import type { ProjectInfo } from '@domain/entities/ProjectInfo'
@@ -22,6 +23,7 @@ interface HomePageProps {
   guides: readonly IntegrationGuide[]
   clients: readonly ConnectClient[]
   getStudentMemoryUseCase: GetStudentMemoryUseCase
+  studentSessionUseCase: StudentSessionUseCase
   buildKnowledgeGraphUseCase: BuildKnowledgeGraphUseCase
   buildContentTreeUseCase: BuildContentTreeUseCase
 }
@@ -56,6 +58,7 @@ export default function HomePage({
   guides,
   clients,
   getStudentMemoryUseCase,
+  studentSessionUseCase,
   buildKnowledgeGraphUseCase,
   buildContentTreeUseCase,
 }: HomePageProps) {
@@ -178,6 +181,7 @@ export default function HomePage({
         <div role="tabpanel" id="panel-mis-memorias" aria-label="Mis Memorias" tabIndex={0} hidden={activeTab !== 'mis-memorias'}>
         <MyMemoriesSection
           getStudentMemoryUseCase={getStudentMemoryUseCase}
+          studentSessionUseCase={studentSessionUseCase}
           buildKnowledgeGraphUseCase={buildKnowledgeGraphUseCase}
           buildContentTreeUseCase={buildContentTreeUseCase}
         />
