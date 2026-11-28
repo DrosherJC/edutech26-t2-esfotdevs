@@ -30,7 +30,7 @@
         336
       ],
       "parameters": {
-        "description": "Guarda en la memoria del estudiante algo importante de la conversacion, para que cualquier otra IA lo recuerde despues. Usala cuando: se explico un concepto nuevo, se resolvio una duda, se resolvio un ejercicio, aparecio una fecha (prueba, entrega) o se hizo un resumen de un tema. NO la uses para saludos, charla, preguntas sin respuesta ni datos personales. Una nota por idea. Escribe el contenido con tus palabras, breve (maximo 5 lineas) y al nivel del curso. Materia: si no llamaste antes a listar_temas en esta conversacion, llamala primero; si la materia ya existe, copia su nombre EXACTO tal como lo devuelve listar_temas (ej: si existe POO, usa POO y no Programacion Orientada a Objetos). Solo inventa un nombre nuevo si la materia de verdad no esta en la lista.",
+        "description": "Guarda en la memoria del estudiante algo importante de la conversacion, para que cualquier otra IA lo recuerde despues. Usala cuando: se explico un concepto nuevo, se resolvio una duda, se resolvio un ejercicio, aparecio una fecha (prueba, entrega) o se hizo un resumen de una clase. NO la uses para saludos, charla, preguntas sin respuesta ni datos personales. Una nota por idea, breve (maximo 5 lineas) y al nivel del curso. Materia: es la ASIGNATURA del silabo (ej: Matematicas, POO), nunca el tema de la clase (ej: Fracciones, Herencia). Llama antes a listar_temas y copia el nombre exacto. Si la materia no existe, la herramienta responde con las materias validas: corrige y vuelve a llamarla. Solo si el estudiante empieza una asignatura nueva envia materia_nueva = true. Conceptos: hasta 4 temas de estudio, en singular (ej: Fraccion equivalente, Simplificacion), nunca palabras sueltas como todo o ejemplos.",
         "source": "database",
         "workflowId": {
           "__rl": true,
@@ -44,10 +44,11 @@
             "email": "={{ $input.first().json.user?.email || '' }}",
             "titulo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('titulo', 'Titulo corto de la nota, normalmente el nombre del concepto. Ej: Estructuras repetitivas') }}",
             "contenido": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('contenido', 'Explicacion breve de lo aprendido (maximo 5 lineas), con tus palabras y al nivel del curso.') }}",
-            "materia": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('materia', 'Materia de la nota. Copia exactamente el nombre que devuelve listar_temas si ya existe (ej: POO). Solo si no existe, usa un nombre corto nuevo.') }}",
+            "materia": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('materia', 'Asignatura del silabo, copiada exacta de listar_temas (ej: Matematicas). Nunca el tema de la clase.') }}",
             "tipo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tipo', 'Uno de: concepto, duda, fecha, ejercicio, resumen') }}",
-            "conceptos": "={{ $fromAI('conceptos', 'Conceptos relacionados separados por coma, para enlazar notas. Opcional. Ej: Condicionales, Arreglos', 'string', '') }}",
-            "fuente": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fuente', 'La IA que guarda la nota: chatgpt, gemini o claude') }}"
+            "conceptos": "={{ $fromAI('conceptos', 'Hasta 4 temas de estudio relacionados, en singular y separados por coma. Ej: Fraccion equivalente, Simplificacion', 'string', '') }}",
+            "fuente": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fuente', 'La IA que guarda la nota: chatgpt, gemini o claude') }}",
+            "materia_nueva": "={{ $fromAI('materia_nueva', 'true solo si el estudiante empieza una asignatura que aun no esta en listar_temas. Por defecto false', 'boolean', false) }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -113,6 +114,15 @@
               "display": true,
               "canBeUsedToMatch": true,
               "type": "string"
+            },
+            {
+              "id": "materia_nueva",
+              "displayName": "materia_nueva",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
             }
           ]
         }
