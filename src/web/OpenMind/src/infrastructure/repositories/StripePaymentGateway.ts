@@ -1,5 +1,5 @@
 import type { PaymentConfigStatus, PaymentSessionResult } from '@domain/entities/Payment'
-import type { UsageQuote } from '@domain/entities/UsagePlan'
+import type { UsageCheckout } from '@domain/entities/UsagePlan'
 import type { PaymentGateway } from '@domain/repositories/PaymentGateway'
 import { getStripeClientConfig } from '@infrastructure/stripe/stripeConfig'
 
@@ -17,6 +17,7 @@ interface SessionStatusResponse {
   currency?: string
   hours?: number
   paidHours?: number
+  creditedHours?: number
   error?: string
 }
 
@@ -47,7 +48,7 @@ export class StripePaymentGateway implements PaymentGateway {
     return new URLSearchParams(window.location.search).has('payment')
   }
 
-  async startCheckout(quote: UsageQuote): Promise<void> {
+  async startCheckout({ quote, accessToken }: UsageCheckout): Promise<void> {
     const config = getStripeClientConfig()
     if (!config.status.configured) {
       throw new Error(
@@ -63,16 +64,9 @@ export class StripePaymentGateway implements PaymentGateway {
     try {
       response = await fetch(config.checkoutEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amountCents: quote.totalCents,
-          currency: config.currency,
-          hours: quote.hours,
-          paidHours: quote.paidHours,
-          freeHours: quote.freeHours,
-          successUrl,
-          cancelUrl,
-        }),
+        // El servidor toma el correo del token y calcula el monto; no confía en el navegador.
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ paidHours: quote.paidHours, successUrl, cancelUrl }),
       })
     } catch {
       throw new Error('No se pudo conectar con el servicio de pagos de Stripe. Inténtalo nuevamente.')
@@ -163,12 +157,15 @@ export class StripePaymentGateway implements PaymentGateway {
         return {
           status: 'success',
           title: '¡Pago confirmado con Stripe!',
-          message: 'Tu transacción se procesó correctamente y recibimos la confirmación desde Stripe.',
+          message: data.creditedHours
+            ? `Sumamos ${data.creditedHours} ${data.creditedHours === 1 ? 'hora' : 'horas'} a tu cuenta. Tus IAs ya pueden seguir usando OpenMind.`
+            : 'Stripe confirmó el pago, pero aún no pudimos sumar las horas. Escríbenos con el identificador de la sesión.',
           sessionId: data.sessionId ?? sessionId,
           amountCents: data.amountCents,
           currency: (data.currency ?? config.currency).toUpperCase(),
           paidHours: data.paidHours,
           totalHours: data.hours,
+          creditedHours: data.creditedHours,
         }
       } catch {
         return {
