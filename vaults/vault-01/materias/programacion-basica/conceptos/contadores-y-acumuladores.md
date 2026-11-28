@@ -9,8 +9,8 @@ fecha: 2026-11-28
 Un contador suma 1 en cada vuelta; un acumulador suma un valor variable. Se inicializan antes del ciclo.
 
 ## Conceptos relacionados
-- [[estructuras-repetitivas|Estructuras repetitivas]]
-- [[variable|Variable]]
 - [[inicializacion|Inicialización]]
-- [[ciclo-infinito|Ciclo infinito]]
+- [[promedio|Promedio]]
+- [[bandera|Bandera]]
+- [[estructuras-repetitivas|Estructuras repetitivas]]
 - [[silabo-programacion-basica|Programación Básica]]
