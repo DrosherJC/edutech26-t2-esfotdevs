@@ -93,7 +93,7 @@ export default function UsageBalanceCard({ getUsageBalanceUseCase, studentSessio
         <div><dt>Gratis hoy</dt><dd>{tiempoTexto(saldo.freeRemainingSeconds)} de {saldo.freeHoursPerDay} h</dd></div>
         <div><dt>Horas extra</dt><dd>{tiempoTexto(saldo.paidRemainingSeconds)}</dd></div>
       </dl>
-      <p className="usage-note">Las horas gratis se renuevan a las {renueva}. Las extra no vencen y se usan después de las gratis.</p>
+      <p className="usage-note">A las {renueva} se renuevan las horas gratis. Las extra no vencen y se usan después de las gratis.</p>
       {agotado && (
         <p className="usage-note usage-alert">
           Tus IAs no pueden usar OpenMind hasta las {renueva} o hasta que compres horas extra. Tu memoria sigue guardada.
