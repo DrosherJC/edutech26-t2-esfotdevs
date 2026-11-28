@@ -1,6 +1,6 @@
-# Memoria Abierta — web
+# OpenMind — web
 
-Página informativa de Memoria Abierta, construida con React, TypeScript y Vite.
+Página informativa de OpenMind, construida con React, TypeScript y Vite.
 
 ```sh
 npm install

@@ -1,5 +1,6 @@
 :root {
-  font-family: Inter, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk Variable", Inter, "Segoe UI", sans-serif;
+  font-family: "Inter Variable", Inter, "Segoe UI", sans-serif;
   color: #f3f1fa;
   background: #08080d;
   color-scheme: dark;
@@ -13,7 +14,7 @@ html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 320px; }
 a { color: inherit; }
 ::selection { color: #fff; background: #6740a2; }
-:focus-visible { outline: 2px solid #78d5fa; outline-offset: 4px; }
+:focus-visible { outline: 2px solid #c4a8f3; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
