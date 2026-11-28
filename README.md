@@ -6,7 +6,7 @@
 
 Una capa de memoria abierta y compartida para estudiantes: estudian con la IA que prefieran (ChatGPT, Gemini, Claude, Grok) y lo importante se guarda en **su** memoria, consultable desde cualquier otra IA y organizada como grafo en Obsidian.
 
-> **Pruébalo:** web [openmind-epn.vercel.app](https://openmind-epn.vercel.app) · servidor MCP `https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp` (pasos en la [sección 6](#6-cómo-correrlo)).
+> **Pruébalo:** web [openmind-epn.vercel.app](https://openmind-epn.vercel.app) · servidor MCP `https://openmind-epn.vercel.app/mcp` (pasos en la [sección 6](#6-cómo-correrlo)).
 
 ---
 
@@ -68,7 +68,7 @@ OpenMind es un **servidor MCP**: cualquier IA compatible con MCP (ChatGPT, Gemin
 
 - **Automático:** las instrucciones del servidor le piden a la IA consultar la memoria antes de explicar, guardar lo importante sin pedir permiso e ingerir cada archivo o imagen apenas el estudiante lo comparte.
 - **Al nivel del curso:** el sílabo y el material del docente quedan en la memoria, así la IA parte de la progresión real de la materia (hallazgos 3 y 5).
-- **Cuenta propia, sin fricción:** al conectar, la IA abre la página de OpenMind; el estudiante entra con un enlace a su correo y pulsa **Permitir** (OAuth 2.1 de Supabase). Su código `EST-xxx` se crea solo. Nadie necesita cuenta de n8n.
+- **Cuenta propia, sin fricción:** al conectar, la IA abre la página de OpenMind; el estudiante entra con Google o con un enlace a su correo y pulsa **Permitir** (OAuth 2.1 de Supabase). Su código `EST-xxx` se crea solo. Nadie necesita cuenta de n8n.
 - **Un grafo que crece solo:** cada estudiante tiene su vault de Obsidian. Cada concepto se enlaza a la nota que ya existe; si aún no hay nota, se crea una **por estudiar**, así el grafo muestra lo que sabe y lo que le falta.
 - **Web:** [openmind-epn.vercel.app](https://openmind-epn.vercel.app) explica cómo conectar cada IA y tiene **Mis memorias**, con el grafo 2D/3D, el explorador y las notas del estudiante.
 - **Reglas de calidad en el servidor:** la materia se valida contra las del estudiante (si la IA manda el tema en vez de la asignatura, se le responde con las materias válidas para que corrija), máximo 4 conceptos por nota y una nota con el mismo título reemplaza a la anterior en vez de duplicarse.
@@ -87,7 +87,8 @@ Cada capa es un conjunto de workflows y las dependencias apuntan hacia adentro: 
 ```mermaid
 flowchart TB
     subgraph E[Entradas]
-        IA[ChatGPT · Gemini · Claude · Grok] -->|OAuth 2.1| EF[Edge Function mcp<br/>Supabase]
+        IA[ChatGPT · Gemini · Claude · Grok] -->|OAuth 2.1| WM[openmind-epn.vercel.app/mcp]
+        WM --> EF[Edge Function mcp<br/>Supabase]
         EF -->|token del estudiante| WH[mcp_supabase<br/>webhook n8n]
         IA2[IA con cuenta n8n] --> MT[mcp_servidor<br/>MCP Server Trigger]
         WEB[Web · Mis memorias] -->|mi_memoria| SB
@@ -123,7 +124,7 @@ flowchart TB
 | **Dominio** | Nota, Materia, Concepto, Sílabo. Reglas: qué guardar, máximo 4 conceptos, materia = asignatura, ruta `materias/<materia>/<tipo>/<titulo>.md`, enlaces `[[slug\|Nombre]]` |
 | **Casos de uso** | `guardar_nota`, `buscar_memoria`, `listar_temas`, `ingerir_archivo` |
 | **Adaptadores** | `repo_notas`, `repo_usuarios`, `repo_archivos` (Supabase), `proveedor_llm` (modelos), `vault` (GitHub) |
-| **Entradas** | Edge Function `mcp` + webhook `mcp_supabase` (login de Supabase), `mcp_servidor` (MCP Server Trigger de n8n), web |
+| **Entradas** | `openmind-epn.vercel.app/mcp` → Edge Function `mcp` → webhook `mcp_supabase` (login de Supabase); `mcp_servidor` (MCP Server Trigger de n8n); web |
 
 **Por qué importa:**
 - **Cambiar de modelo no toca la lógica:** el modelo de respaldo vive solo en `proveedor_llm`. Los embeddings usan siempre un único modelo (`text-embedding-3-small`) para que las búsquedas sean comparables.
@@ -168,15 +169,15 @@ vaults/vault-01..10/       un vault de Obsidian por estudiante, donde n8n escrib
 | Identidad | Supabase Auth como servidor OAuth 2.1 + Edge Function; correos por SMTP de Brevo |
 | Modelos | Embeddings `text-embedding-3-small`; `gpt-5-mini` con Gemini de respaldo (Gateway credits de n8n) |
 | Notas y grafo | Repositorio GitHub (Markdown) + Obsidian con Obsidian Git |
-| Web | React + Vite en Vercel |
+| Web | React + Vite en Vercel, que además publica el MCP en `/mcp` y sus metadatos OAuth en la raíz |
 
 ## 6. Cómo correrlo
 
 ### Probar la demo
 
-1. Copia la URL del MCP: `https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp`
-2. Agrégala como conector en tu IA. Los pasos para Claude, ChatGPT y Gemini CLI están en la pestaña **Conectar** de [la web](https://openmind-epn.vercel.app); en Grok u otro cliente MCP se agrega la misma URL como servidor remoto.
-3. Se abre OpenMind: entra con el enlace que llega a tu correo y pulsa **Permitir**.
+1. Copia la URL del MCP: `https://openmind-epn.vercel.app/mcp`
+2. Agrégala como conector en tu IA. Los pasos para **ChatGPT, Gemini, Claude y Grok** (y para Gemini CLI, Cursor o VS Code) están en la pestaña **Conectar** de [la web](https://openmind-epn.vercel.app).
+3. Se abre OpenMind: entra con Google o con el enlace que llega a tu correo y pulsa **Permitir**.
 4. Estudia como siempre, o comparte un sílabo. Luego revisa **Mis memorias** en la web, o abre tu vault en Obsidian.
 
 ### Montarlo desde cero
@@ -186,7 +187,9 @@ vaults/vault-01..10/       un vault de Obsidian por estudiante, donde n8n escrib
    - *URL Configuration:* Site URL = URL de la web; en Redirect URLs, `<web>/**` y `http://localhost:5173/**`.
    - *OAuth Server:* activarlo, Authorization Path = `/oauth/consent/` y registro dinámico de clientes.
    - *Emails → SMTP:* SMTP propio (Brevo: `smtp-relay.brevo.com:587`) y subir el límite de correos por hora.
+   - *Providers → Google:* cliente OAuth web de Google Cloud con redirect `https://<ref>.supabase.co/auth/v1/callback`; publicar la app en Google para que entre cualquier cuenta.
 3. **Edge Function:** `supabase functions deploy mcp --no-verify-jwt` desde `src/integration/supabase/`. Valida el token por su cuenta y debe responder sin token durante el descubrimiento OAuth.
+   La web la publica en `<web>/mcp` (ver `src/web/OpenMind/vercel.json`): así los metadatos OAuth quedan en la raíz del dominio, donde los buscan Gemini, Grok y el SDK oficial de MCP.
 4. **n8n:**
    - Importar los workflows de `n8n/` en orden según su prefijo: primero `adaptador_*`, luego `caso_*` y al final `entrada_*`.
    - Actualizar los IDs de los nodos *Execute Workflow*, que cambian al importar.
@@ -209,7 +212,6 @@ vaults/vault-01..10/       un vault de Obsidian por estudiante, donde n8n escrib
 - De los archivos se guarda el texto que la IA extrae, no el archivo original: MCP no transporta archivos binarios.
 - Hay 10 vaults; desde la cuenta 11 las notas se guardan en Supabase y se ven en la web, pero no en Obsidian.
 - Los conectores personalizados dependen del plan de cada IA (en ChatGPT, modo desarrollador).
-- Por ahora se entra con enlace por correo; el inicio de sesión con Google no está configurado.
 
 **Próximos pasos:**
 - Formulario para que el docente suba el sílabo y las diapositivas originales.
