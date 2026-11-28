@@ -273,6 +273,27 @@ $$;
 revoke execute on function mi_memoria() from public, anon;
 grant execute on function mi_memoria() to authenticated;
 
+create or replace function contexto_estudiante(p_estudiante text)
+returns jsonb
+language sql stable
+set search_path = public
+as $$
+  select jsonb_build_object(
+    'materias', coalesce((
+      select jsonb_agg(distinct metadata ->> 'materia')
+      from notas
+      where estudiante = p_estudiante and coalesce(metadata ->> 'materia', '') <> ''), '[]'::jsonb),
+    'notas', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'slug', regexp_replace(metadata ->> 'ruta_vault', '^.*/|\.md$', '', 'g'),
+        'materia', metadata ->> 'materia'))
+      from notas
+      where estudiante = p_estudiante and coalesce(metadata ->> 'ruta_vault', '') <> ''), '[]'::jsonb));
+$$;
+
+revoke execute on function contexto_estudiante(text) from public, anon, authenticated;
+grant execute on function contexto_estudiante(text) to service_role;
+
 revoke execute on function buscar_notas(vector, int, jsonb) from public, anon, authenticated;
 revoke execute on function listar_temas(text) from public, anon, authenticated;
 revoke execute on function asignar_estudiante() from public, anon, authenticated;
