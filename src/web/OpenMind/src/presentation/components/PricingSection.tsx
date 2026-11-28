@@ -3,18 +3,23 @@ import type { CSSProperties } from 'react'
 import type { CalculateUsagePriceUseCase } from '@application/use-cases/CalculateUsagePriceUseCase'
 import type { GetPaymentGatewayStatusUseCase } from '@application/use-cases/GetPaymentGatewayStatusUseCase'
 import type { ResolvePaymentReturnUseCase } from '@application/use-cases/ResolvePaymentReturnUseCase'
+import type { GetUsageBalanceUseCase } from '@application/use-cases/GetUsageBalanceUseCase'
 import type { StartUsageCheckoutUseCase } from '@application/use-cases/StartUsageCheckoutUseCase'
+import type { StudentSessionUseCase } from '@application/use-cases/StudentSessionUseCase'
 import type { PaymentSessionResult } from '@domain/entities/Payment'
 import { USAGE_PLAN } from '@domain/entities/UsagePlan'
 import type { UsageQuote } from '@domain/entities/UsagePlan'
 import GlowCard from '@presentation/components/GlowCard'
 import StripePaymentScreen from '@presentation/components/StripePaymentScreen'
+import UsageBalanceCard from '@presentation/components/UsageBalanceCard'
 
 interface PricingSectionProps {
   calculateUsagePriceUseCase: CalculateUsagePriceUseCase
   startUsageCheckoutUseCase: StartUsageCheckoutUseCase
   getPaymentGatewayStatusUseCase: GetPaymentGatewayStatusUseCase
   resolvePaymentReturnUseCase: ResolvePaymentReturnUseCase
+  getUsageBalanceUseCase: GetUsageBalanceUseCase
+  studentSessionUseCase: StudentSessionUseCase
   onGoToMemories?: () => void
 }
 
@@ -26,6 +31,8 @@ export default function PricingSection({
   startUsageCheckoutUseCase,
   getPaymentGatewayStatusUseCase,
   resolvePaymentReturnUseCase,
+  getUsageBalanceUseCase,
+  studentSessionUseCase,
   onGoToMemories,
 }: PricingSectionProps) {
   const sliderId = useId()
@@ -36,6 +43,18 @@ export default function PricingSection({
   const configStatus = useMemo(() => getPaymentGatewayStatusUseCase.execute(), [getPaymentGatewayStatusUseCase])
   const cotizacion = useMemo(() => calculateUsagePriceUseCase.execute(horas), [calculateUsagePriceUseCase, horas])
   const gratis = cotizacion.paidHours === 0
+  const [correo, setCorreo] = useState<string | null | undefined>(undefined)
+  const sinSesion = !gratis && correo === null
+
+  useEffect(() => {
+    let activo = true
+    studentSessionUseCase.currentEmail().then((actual) => { if (activo) setCorreo(actual) })
+    const dejarDeEscuchar = studentSessionUseCase.watch((actual) => { if (activo) setCorreo(actual) })
+    return () => {
+      activo = false
+      dejarDeEscuchar()
+    }
+  }, [studentSessionUseCase])
 
   useEffect(() => {
     if (!verifyingReturn) return
@@ -60,6 +79,10 @@ export default function PricingSection({
 
   function abrirPasarela() {
     if (gratis) return
+    if (!correo) {
+      onGoToMemories?.()
+      return
+    }
     setPaymentResult(null)
     setCheckoutQuote(cotizacion)
   }
@@ -96,6 +119,8 @@ export default function PricingSection({
 
   const textoBoton = gratis
     ? `Tus primeras ${USAGE_PLAN.freeHours} horas son gratis`
+    : correo === undefined ? 'Revisando tu sesión…'
+    : sinSesion ? 'Inicia sesión para comprar'
     : `Pagar ${dinero.format(cotizacion.totalUsd)} con Stripe`
 
   return (
@@ -112,6 +137,7 @@ export default function PricingSection({
             <li>Una hora de uso sirve con cualquier IA conectada: ChatGPT, Gemini, Claude o Grok.</li>
             <li>El pago se procesa con Stripe.</li>
           </ul>
+          <UsageBalanceCard getUsageBalanceUseCase={getUsageBalanceUseCase} studentSessionUseCase={studentSessionUseCase} />
         </div>
 
         <GlowCard className="pricing-card">
@@ -152,11 +178,13 @@ export default function PricingSection({
           <button
             type="button"
             className="button button-primary pricing-pay"
-            disabled={gratis}
+            disabled={gratis || correo === undefined}
             onClick={abrirPasarela}
           >
             {textoBoton}
           </button>
+          {!gratis && correo && <p className="pricing-account">Las horas se acreditan a <strong>{correo}</strong>.</p>}
+          {sinSesion && <p className="pricing-account">Necesitas una cuenta para que las horas queden a tu nombre.</p>}
         </GlowCard>
       </div>
     </section>
