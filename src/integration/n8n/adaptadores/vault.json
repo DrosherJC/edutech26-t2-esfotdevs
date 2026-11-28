@@ -512,6 +512,12 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ message: 'docs(' + $('Preparar rutas').first().json.carpeta + '): por estudiar ' + $('Una por pendiente').item.json.ruta, content: $('Una por pendiente').item.json.md.base64Encode(), branch: 'main' }) }}",
         "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          },
           "response": {
             "response": {
               "neverError": true
