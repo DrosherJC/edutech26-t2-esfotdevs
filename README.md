@@ -140,17 +140,22 @@ flowchart TB
 
 ### Estructura del código
 
+Todo el código vive en `src/`; documentación, datos sintéticos y vault quedan en la raíz.
+
 ```
-n8n/
-├── entradas/        mcp_servidor.json, chat.json, formulario.json
-├── casos_uso/       guardar_nota.json, buscar_memoria.json, listar_temas.json, conversar.json, ingerir_archivo.json
-└── adaptadores/     repo_notas_supabase.json, vault_github.json, proveedor_llm.json
 src/
-├── dominio/         nota.schema.json, reglas_guardado.md
-├── prompts/         extraer_nota.md, sistema_ia.md
-└── skill/           SKILL.md
-supabase/
-└── schema.sql
+├── n8n/                 workflows exportados de n8n
+│   ├── entradas/        mcp_servidor.json
+│   ├── casos_uso/       guardar_nota.json, buscar_memoria.json, listar_temas.json, ingerir_archivo.json
+│   └── adaptadores/     repo_notas.json, repo_usuarios.json, repo_archivos.json, proveedor_llm.json
+├── supabase/
+│   ├── schema.sql       esquema completo (tablas, funciones, triggers, RLS)
+│   └── migraciones/     cambios aplicados en orden (001, 002, ...)
+├── web/OpenMind/        página descriptiva del MCP (React + Vite)
+└── integration/         notas de integración con n8n, Obsidian y la base de datos
+docs/                    entrevista, arquitectura, pitch
+data/                    datos sintéticos
+vault/                   notas Markdown que se ven como grafo en Obsidian
 ```
 
 ### Stack
@@ -174,8 +179,8 @@ supabase/
 
 > En construcción. Se completará en el checkpoint 2.
 
-1. Crear un proyecto en Supabase y ejecutar `supabase/schema.sql`.
-2. Importar los workflows de `n8n/` en n8n Cloud (o n8n con Docker), en orden: `adaptadores/`, `casos_uso/`, `entradas/`.
+1. Crear un proyecto en Supabase y ejecutar `src/supabase/schema.sql`.
+2. Importar los workflows de `src/n8n/` en n8n Cloud (o n8n con Docker), en orden: `adaptadores/`, `casos_uso/`, `entradas/`.
 3. Copiar `.env.example` y completar las credenciales.
 4. Clonar el repo del vault y abrirlo en Obsidian con el plugin Obsidian Git.
 5. Conectar la URL del MCP en ChatGPT, Gemini o Claude.

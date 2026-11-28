@@ -1,0 +1,930 @@
+{
+  "name": "ingerir_archivo",
+  "nodes": [
+    {
+      "id": "49608b0f-8b18-4d25-bf59-92c84deb56ec",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        192
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "email",
+              "type": "string"
+            },
+            {
+              "name": "nombre",
+              "type": "string"
+            },
+            {
+              "name": "contenido",
+              "type": "string"
+            },
+            {
+              "name": "materia",
+              "type": "string"
+            },
+            {
+              "name": "tipo",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dac18d89-d3aa-460f-bd93-9df1cb69dfbc",
+      "name": "Identificar estudiante",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        192
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TplE4T0cUWMek04e",
+          "cachedResultName": "repo_usuarios"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.email || '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0c19cf2c-9e72-41a5-85d9-dcf9e07f9e12",
+      "name": "Unir identidad",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        192
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ { ...$('Entrada').item.json, estudiante: $json.estudiante || '' } }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "43c0aa15-135a-4a42-8d88-9ee31e97aef6",
+      "name": "Tiene acceso",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        192
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.estudiante }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "581a77d4-b964-4294-b48d-cc5008bf7163",
+      "name": "Aplicar reglas del archivo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        96
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "est",
+              "name": "estudiante",
+              "value": "={{ $json.estudiante }}",
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "name": "email",
+              "value": "={{ $json.email || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "nom",
+              "name": "nombre",
+              "value": "={{ ($json.nombre || '').replace(/\\s+/g, ' ').trim() || 'Archivo ' + $now.toFormat('yyyy-MM-dd HH-mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "mat",
+              "name": "materia",
+              "value": "={{ ($json.materia || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "tip",
+              "name": "tipo",
+              "value": "={{ ['documento','silabo','diapositivas','pdf','imagen'].includes(($json.tipo || '').toLowerCase().trim()) ? $json.tipo.toLowerCase().trim() : 'documento' }}",
+              "type": "string"
+            },
+            {
+              "id": "txt",
+              "name": "contenido",
+              "value": "={{ ($json.contenido || '').trim() }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5b444331-a8e2-47d2-84cf-23256dff8579",
+      "name": "Tiene contenido",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        96
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.contenido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0223e9e2-15cd-469a-9417-a8d842b5627a",
+      "name": "Materias del estudiante",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        -200
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zURhh98iIhG9hMQS",
+          "cachedResultName": "repo_notas"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "operacion": "listar",
+            "estudiante": "={{ $json.estudiante }}",
+            "contenido": "",
+            "materia": "",
+            "tipo": "",
+            "conceptos": "",
+            "fuente": "",
+            "ruta_vault": "",
+            "consulta": "",
+            "limite": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "operacion",
+              "displayName": "operacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "estudiante",
+              "displayName": "estudiante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contenido",
+              "displayName": "contenido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "materia",
+              "displayName": "materia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "conceptos",
+              "displayName": "conceptos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fuente",
+              "displayName": "fuente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ruta_vault",
+              "displayName": "ruta_vault",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "consulta",
+              "displayName": "consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "limite",
+              "displayName": "limite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9a61dc69-3d3a-4740-8fc4-2a95ec47e86e",
+      "name": "Extraer notas con proveedor_llm",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1344,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "duzL8fMXrid6icRr",
+          "cachedResultName": "proveedor_llm"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ $('Aplicar reglas del archivo').item.json.nombre }}",
+            "materia": "={{ $('Aplicar reglas del archivo').item.json.materia }}",
+            "materias": "={{ ($json.temas || []).map(t => t.materia).join(', ') }}",
+            "contenido": "={{ $('Aplicar reglas del archivo').item.json.contenido }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "materia",
+              "displayName": "materia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "materias",
+              "displayName": "materias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contenido",
+              "displayName": "contenido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ae930457-2b4b-42f4-9131-4dcf61584cde",
+      "name": "Armar ruta del archivo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "include": "all",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "mat",
+              "name": "materia",
+              "value": "={{ $json.materia || 'General' }}",
+              "type": "string"
+            },
+            {
+              "id": "ruta",
+              "name": "ruta_storage",
+              "value": "={{ (s => $('Aplicar reglas del archivo').item.json.estudiante + '/' + s($json.materia || 'General') + '/' + s($('Aplicar reglas del archivo').item.json.nombre.replace(/\\.[a-z0-9]{1,5}$/i, '')) + '.md')(t => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')) }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fd02347c-e935-40a7-b383-5549673736cd",
+      "name": "Guardar archivo con repo_archivos",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1792,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JeDf6iapAwcHk6MS",
+          "cachedResultName": "repo_archivos"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estudiante": "={{ $('Aplicar reglas del archivo').item.json.estudiante }}",
+            "nombre": "={{ $('Aplicar reglas del archivo').item.json.nombre }}",
+            "materia": "={{ $json.materia }}",
+            "tipo": "={{ $('Aplicar reglas del archivo').item.json.tipo }}",
+            "ruta_storage": "={{ $json.ruta_storage }}",
+            "contenido": "={{ $('Aplicar reglas del archivo').item.json.contenido }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "estudiante",
+              "displayName": "estudiante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "materia",
+              "displayName": "materia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ruta_storage",
+              "displayName": "ruta_storage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contenido",
+              "displayName": "contenido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d96f6b05-c8bc-42ec-a2a3-0bfa1807e01b",
+      "name": "Notas a guardar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2016,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "notas",
+              "name": "notas",
+              "value": "={{ $('Armar ruta del archivo').item.json.notas }}",
+              "type": "array"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a07af30f-0e24-4944-94e7-6ff0f1ab6f1a",
+      "name": "Una nota por item",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        0
+      ],
+      "parameters": {
+        "fieldToSplitOut": "notas",
+        "include": "noOtherFields",
+        "options": {}
+      }
+    },
+    {
+      "id": "60037842-8d51-4740-865c-c18126c115d0",
+      "name": "Guardar cada nota con guardar_nota",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2464,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fDWatSLo1GOWGmlv",
+          "cachedResultName": "guardar_nota"
+        },
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Aplicar reglas del archivo').first().json.email }}",
+            "titulo": "={{ $json.titulo }}",
+            "contenido": "={{ $json.contenido }}",
+            "materia": "={{ $('Armar ruta del archivo').first().json.materia }}",
+            "tipo": "={{ $json.tipo }}",
+            "conceptos": "={{ ($json.conceptos || []).join(', ') }}",
+            "fuente": "archivo"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "titulo",
+              "displayName": "titulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contenido",
+              "displayName": "contenido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "materia",
+              "displayName": "materia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "conceptos",
+              "displayName": "conceptos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fuente",
+              "displayName": "fuente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f858c6d2-52c1-459d-bc50-089e1a40e0d5",
+      "name": "Respuesta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2688,
+        0
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ok",
+              "name": "ok",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "msg",
+              "name": "mensaje",
+              "value": "=Archivo guardado y convertido en {{ $input.all().filter(i => i.json.ok).length }} notas de {{ $('Armar ruta del archivo').first().json.materia }}.",
+              "type": "string"
+            },
+            {
+              "id": "ruta",
+              "name": "ruta_storage",
+              "value": "={{ $('Armar ruta del archivo').first().json.ruta_storage }}",
+              "type": "string"
+            },
+            {
+              "id": "notas",
+              "name": "notas",
+              "value": "={{ $input.all().map(i => ({ ok: i.json.ok, ruta_vault: i.json.ruta_vault })) }}",
+              "type": "array"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d5213ba3-9a3e-47b1-8921-81d12b9235da",
+      "name": "Rechazar archivo vacio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1344,
+        192
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ok",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "msg",
+              "name": "mensaje",
+              "value": "No se guardo: el archivo llego sin texto. Envia en 'contenido' el texto completo del archivo.",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8c360e7f-0148-4734-aa55-f7bb8ec8c612",
+      "name": "Sin acceso",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        288
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ok",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "msg",
+              "name": "mensaje",
+              "value": "Sin acceso: inicia sesion en OpenMind (OAuth) para usar tu memoria.",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Identificar estudiante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identificar estudiante": {
+      "main": [
+        [
+          {
+            "node": "Unir identidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir identidad": {
+      "main": [
+        [
+          {
+            "node": "Tiene acceso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tiene acceso": {
+      "main": [
+        [
+          {
+            "node": "Aplicar reglas del archivo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin acceso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar reglas del archivo": {
+      "main": [
+        [
+          {
+            "node": "Tiene contenido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tiene contenido": {
+      "main": [
+        [
+          {
+            "node": "Materias del estudiante",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rechazar archivo vacio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Materias del estudiante": {
+      "main": [
+        [
+          {
+            "node": "Extraer notas con proveedor_llm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer notas con proveedor_llm": {
+      "main": [
+        [
+          {
+            "node": "Armar ruta del archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar ruta del archivo": {
+      "main": [
+        [
+          {
+            "node": "Guardar archivo con repo_archivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar archivo con repo_archivos": {
+      "main": [
+        [
+          {
+            "node": "Notas a guardar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notas a guardar": {
+      "main": [
+        [
+          {
+            "node": "Una nota por item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una nota por item": {
+      "main": [
+        [
+          {
+            "node": "Guardar cada nota con guardar_nota",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar cada nota con guardar_nota": {
+      "main": [
+        [
+          {
+            "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

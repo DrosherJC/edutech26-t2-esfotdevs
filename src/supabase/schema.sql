@@ -18,10 +18,12 @@ create table archivos (
   estudiante text not null default 'demo',
   nombre text not null,
   ruta_storage text not null,
-  tipo text not null check (tipo in ('pdf', 'imagen', 'silabo', 'diapositivas')),
+  tipo text not null check (tipo in ('pdf', 'imagen', 'silabo', 'diapositivas', 'documento')),
   materia text,
   creado_en timestamptz not null default now()
 );
+
+create unique index archivos_estudiante_ruta_idx on archivos (estudiante, ruta_storage);
 
 create table uso_modelos (
   id bigserial primary key,
@@ -52,6 +54,25 @@ $$;
 create trigger notas_asignar_estudiante
 before insert or update of metadata on notas
 for each row execute function asignar_estudiante();
+
+create or replace function reemplazar_nota_existente()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if coalesce(new.metadata->>'ruta_vault', '') <> '' then
+    delete from notas
+    where estudiante = new.estudiante
+      and metadata->>'ruta_vault' = new.metadata->>'ruta_vault';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger notas_reemplazar_existente
+before insert on notas
+for each row execute function reemplazar_nota_existente();
 
 create or replace function buscar_notas(
   query_embedding vector(1536),
