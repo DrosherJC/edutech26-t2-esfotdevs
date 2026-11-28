@@ -6,12 +6,18 @@
       "name": "Servidor MCP OpenMind",
       "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
       "typeVersion": 2.1,
-      "position": [64, 112],
+      "position": [
+        64,
+        112
+      ],
       "webhookId": "9b3b1f16-a1d5-4edc-96c7-58c49aee5cf5",
       "parameters": {
-        "authentication": "none",
+        "authentication": "n8nOAuth2",
+        "requireExecuteAccess": false,
+        "trustedSource": "n8n-internal",
+        "includeUserInOutput": true,
         "path": "openmind",
-        "instructions": "OpenMind es la memoria del estudiante, compartida entre todas sus IAs. La memoria es del estudiante, no de la IA. Al inicio pide su codigo (ej. EST-001) si no lo sabes y usalo en todas las herramientas. Antes de explicar un tema llama a buscar_memoria para partir de lo que ya sabe y respetar el nivel del curso. Cuando se aprenda algo importante (concepto, duda resuelta, ejercicio, fecha, resumen) llama a guardar_nota, una nota por idea. No guardes datos personales."
+        "instructions": "OpenMind es la memoria del estudiante, compartida entre todas sus IAs. La memoria es del estudiante, no de la IA. El estudiante ya esta identificado por su inicio de sesion: no le pidas su codigo. Antes de explicar un tema llama a buscar_memoria para partir de lo que ya sabe y respetar el nivel del curso. Cuando se aprenda algo importante (concepto, duda resuelta, ejercicio, fecha, resumen) llama a guardar_nota, una nota por idea. No guardes datos personales."
       }
     },
     {
@@ -19,15 +25,23 @@
       "name": "guardar_nota",
       "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
       "typeVersion": 2.2,
-      "position": [0, 336],
+      "position": [
+        0,
+        336
+      ],
       "parameters": {
         "description": "Guarda en la memoria del estudiante algo importante de la conversacion, para que cualquier otra IA lo recuerde despues. Usala cuando: se explico un concepto nuevo, se resolvio una duda, se resolvio un ejercicio, aparecio una fecha (prueba, entrega) o se hizo un resumen de un tema. NO la uses para saludos, charla, preguntas sin respuesta ni datos personales. Una nota por idea. Escribe el contenido con tus palabras, breve (maximo 5 lineas) y al nivel del curso.",
         "source": "database",
-        "workflowId": { "__rl": true, "mode": "id", "value": "fDWatSLo1GOWGmlv", "cachedResultName": "guardar_nota" },
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fDWatSLo1GOWGmlv",
+          "cachedResultName": "guardar_nota"
+        },
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "estudiante": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('estudiante', 'Codigo del estudiante, por ejemplo EST-001. Pideselo una vez al inicio y usa siempre el mismo.') }}",
+            "email": "={{ $input.first().json.user?.email || '' }}",
             "titulo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('titulo', 'Titulo corto de la nota, normalmente el nombre del concepto. Ej: Estructuras repetitivas') }}",
             "contenido": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('contenido', 'Explicacion breve de lo aprendido (maximo 5 lineas), con tus palabras y al nivel del curso.') }}",
             "materia": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('materia', 'Materia a la que pertenece. Ej: Programacion Basica') }}",
@@ -37,13 +51,69 @@
           },
           "matchingColumns": [],
           "schema": [
-            { "id": "estudiante", "displayName": "estudiante", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "titulo", "displayName": "titulo", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "contenido", "displayName": "contenido", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "materia", "displayName": "materia", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "tipo", "displayName": "tipo", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "conceptos", "displayName": "conceptos", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "fuente", "displayName": "fuente", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" }
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "titulo",
+              "displayName": "titulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contenido",
+              "displayName": "contenido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "materia",
+              "displayName": "materia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "conceptos",
+              "displayName": "conceptos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fuente",
+              "displayName": "fuente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
           ]
         }
       }
@@ -53,23 +123,55 @@
       "name": "buscar_memoria",
       "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
       "typeVersion": 2.2,
-      "position": [128, 336],
+      "position": [
+        128,
+        336
+      ],
       "parameters": {
         "description": "Busca por significado en la memoria del estudiante lo que ya aprendio, aunque haya sido con otra IA. Usala ANTES de explicar un tema, para partir de lo que el estudiante ya sabe y mantener el nivel del curso, y cuando el estudiante pregunte que vio antes o pida repasar.",
         "source": "database",
-        "workflowId": { "__rl": true, "mode": "id", "value": "MvrChoXo3xZRmi5b", "cachedResultName": "buscar_memoria" },
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MvrChoXo3xZRmi5b",
+          "cachedResultName": "buscar_memoria"
+        },
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "estudiante": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('estudiante', 'Codigo del estudiante, por ejemplo EST-001') }}",
+            "email": "={{ $input.first().json.user?.email || '' }}",
             "consulta": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('consulta', 'Tema o pregunta a buscar, en lenguaje natural. Ej: como repetir instrucciones') }}",
             "limite": "={{ $fromAI('limite', 'Cuantas notas devolver, de 1 a 10. Opcional, por defecto 5', 'number', 5) }}"
           },
           "matchingColumns": [],
           "schema": [
-            { "id": "estudiante", "displayName": "estudiante", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "consulta", "displayName": "consulta", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "limite", "displayName": "limite", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "number" }
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "consulta",
+              "displayName": "consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "limite",
+              "displayName": "limite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
           ]
         }
       }
@@ -79,28 +181,76 @@
       "name": "listar_temas",
       "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
       "typeVersion": 2.2,
-      "position": [256, 336],
+      "position": [
+        256,
+        336
+      ],
       "parameters": {
         "description": "Lista las materias que tiene el estudiante en su memoria y cuantas notas hay en cada una. Usala al empezar una conversacion para saber que ha estudiado, o cuando pregunte que tiene guardado.",
         "source": "database",
-        "workflowId": { "__rl": true, "mode": "id", "value": "u7UscHkYiitUSLAc", "cachedResultName": "listar_temas" },
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "u7UscHkYiitUSLAc",
+          "cachedResultName": "listar_temas"
+        },
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
-            "estudiante": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('estudiante', 'Codigo del estudiante, por ejemplo EST-001') }}"
+            "email": "={{ $input.first().json.user?.email || '' }}"
           },
           "matchingColumns": [],
           "schema": [
-            { "id": "estudiante", "displayName": "estudiante", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" }
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
           ]
         }
       }
     }
   ],
   "connections": {
-    "guardar_nota": { "ai_tool": [[{ "node": "Servidor MCP OpenMind", "type": "ai_tool", "index": 0 }]] },
-    "buscar_memoria": { "ai_tool": [[{ "node": "Servidor MCP OpenMind", "type": "ai_tool", "index": 0 }]] },
-    "listar_temas": { "ai_tool": [[{ "node": "Servidor MCP OpenMind", "type": "ai_tool", "index": 0 }]] }
+    "guardar_nota": {
+      "ai_tool": [
+        [
+          {
+            "node": "Servidor MCP OpenMind",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_memoria": {
+      "ai_tool": [
+        [
+          {
+            "node": "Servidor MCP OpenMind",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "listar_temas": {
+      "ai_tool": [
+        [
+          {
+            "node": "Servidor MCP OpenMind",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }
