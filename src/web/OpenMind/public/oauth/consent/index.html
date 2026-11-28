@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenMind · Conectar tu memoria</title>
+  <link rel="icon" href="/favicon.svg" />
+  <style>
+    :root { color-scheme: dark; --fondo: #08080d; --panel: #12121a; --borde: #262633; --texto: #ececf1; --suave: #9a9aab; --acento: #8b7cf6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      background: var(--fondo); color: var(--texto); font: 16px/1.5 Inter, "Segoe UI", system-ui, sans-serif; }
+    main { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; padding: 32px; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    p { margin: 0 0 20px; color: var(--suave); }
+    strong { color: var(--texto); }
+    button, input { width: 100%; font: inherit; border-radius: 10px; padding: 12px 14px; }
+    button { cursor: pointer; border: 1px solid var(--borde); background: #1b1b26; color: var(--texto); font-weight: 600; }
+    button.principal { background: var(--acento); border-color: var(--acento); color: #0b0b12; }
+    button:disabled { opacity: .5; cursor: wait; }
+    input { border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); margin-bottom: 10px; }
+    .fila { display: grid; gap: 10px; }
+    .separador { text-align: center; color: var(--suave); font-size: 13px; margin: 16px 0; }
+    .enlace { background: none; border: 0; padding: 0; margin-top: 16px; color: var(--suave); font-weight: 400; text-decoration: underline; width: auto; }
+    .error { color: #f08a8a; }
+    ul { margin: 0 0 24px; padding-left: 18px; color: var(--suave); }
+  </style>
+</head>
+<body>
+  <main id="app"><p>Cargando…</p></main>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const supabase = createClient(
+      "https://sxiooanldoifxvdjddsy.supabase.co",
+      "sb_publishable_g1_BUZ22uYcfLiXlM0PTGA_UDaODBi6",
+      { auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true } }
+    );
+
+    const app = document.getElementById("app");
+    const authorizationId = new URLSearchParams(location.search).get("authorization_id");
+    const volverAqui = `${location.origin}${location.pathname}?authorization_id=${encodeURIComponent(authorizationId ?? "")}`;
+    const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function mostrarError(mensaje) {
+      app.innerHTML = `<h1>OpenMind</h1><p class="error">${escapar(mensaje)}</p>`;
+    }
+
+    function mostrarLogin() {
+      app.innerHTML = `
+        <h1>Conecta tu memoria</h1>
+        <p>Inicia sesión en <strong>OpenMind</strong> para que tu IA use tu memoria de estudio.</p>
+        <div class="fila"><button class="principal" id="google">Continuar con Google</button></div>
+        <div class="separador">o con tu correo</div>
+        <form id="correo">
+          <input type="email" id="email" placeholder="tu@correo.com" required autocomplete="email" />
+          <button type="submit">Enviarme un enlace</button>
+        </form>`;
+      document.getElementById("google").onclick = () =>
+        supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: volverAqui } });
+      document.getElementById("correo").onsubmit = async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("email").value.trim();
+        const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: volverAqui } });
+        if (error) return mostrarError(error.message);
+        app.innerHTML = `<h1>Revisa tu correo</h1><p>Te enviamos un enlace a <strong>${escapar(email)}</strong>. Ábrelo en este mismo navegador para continuar.</p>`;
+      };
+    }
+
+    async function mostrarConsentimiento(usuario) {
+      const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(authorizationId);
+      if (error) return mostrarError(error.message);
+      if (data.redirect_url && !data.authorization_id) return location.assign(data.redirect_url);
+
+      const cliente = data.client?.name || "Tu IA";
+      app.innerHTML = `
+        <h1>${escapar(cliente)} quiere usar tu memoria</h1>
+        <p>Sesión iniciada como <strong>${escapar(usuario.email)}</strong>.</p>
+        <ul>
+          <li>Leer tus notas y materias guardadas.</li>
+          <li>Guardar nuevas notas y archivos que compartas.</li>
+        </ul>
+        <div class="fila">
+          <button class="principal" id="permitir">Permitir</button>
+          <button id="rechazar">Rechazar</button>
+        </div>
+        <button class="enlace" id="cambiar">Usar otra cuenta</button>`;
+
+      const decidir = async (aprobar) => {
+        app.querySelectorAll("button").forEach((b) => (b.disabled = true));
+        const accion = aprobar ? supabase.auth.oauth.approveAuthorization : supabase.auth.oauth.denyAuthorization;
+        const { data: r, error: e } = await accion(authorizationId, { skipBrowserRedirect: true });
+        if (e) return mostrarError(e.message);
+        location.assign(r.redirect_url);
+      };
+      document.getElementById("permitir").onclick = () => decidir(true);
+      document.getElementById("rechazar").onclick = () => decidir(false);
+      document.getElementById("cambiar").onclick = async () => { await supabase.auth.signOut(); mostrarLogin(); };
+    }
+
+    async function iniciar() {
+      if (!authorizationId) {
+        return mostrarError("Esta página se abre desde tu IA al conectar OpenMind. Falta el parámetro authorization_id.");
+      }
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return mostrarLogin();
+      await mostrarConsentimiento(session.user);
+    }
+
+    iniciar().catch((e) => mostrarError(e.message ?? String(e)));
+  </script>
+</body>
+</html>
