@@ -1,4 +1,5 @@
-import type { IntegrationGuide, ProjectInfo } from '../../domain/project'
+import type { IntegrationGuide } from '@domain/entities/IntegrationGuide'
+import type { ProjectInfo } from '@domain/entities/ProjectInfo'
 import GlowCard from './GlowCard'
 
 interface IntegrationSectionProps {

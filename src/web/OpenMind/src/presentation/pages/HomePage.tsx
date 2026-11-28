@@ -1,28 +1,49 @@
 import { useEffect, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import type { ConnectClient, IntegrationGuide, ProjectInfo } from '../domain/project'
-import AudienceLoop from './components/AudienceLoop'
-import ConnectSection from './components/ConnectSection'
-import CopyField from './components/CopyField'
-import DotGrid from './components/DotGrid'
-import GlowCard from './components/GlowCard'
-import CursorGrid from './components/CursorGrid'
-import IntegrationSection from './components/IntegrationSection'
-import OrbitalSphere from './components/OrbitalSphere'
-import PillTabs from './components/PillTabs'
+import type { BuildContentTreeUseCase } from '@application/use-cases/BuildContentTreeUseCase'
+import type { BuildKnowledgeGraphUseCase } from '@application/use-cases/BuildKnowledgeGraphUseCase'
+import type { GetStudentMemoryUseCase } from '@application/use-cases/GetStudentMemoryUseCase'
+import type { StudentSessionUseCase } from '@application/use-cases/StudentSessionUseCase'
+import type { ConnectClient } from '@domain/entities/ConnectClient'
+import type { IntegrationGuide } from '@domain/entities/IntegrationGuide'
+import type { ProjectInfo } from '@domain/entities/ProjectInfo'
+import AudienceLoop from '@presentation/components/AudienceLoop'
+import ConnectSection from '@presentation/components/ConnectSection'
+import CopyField from '@presentation/components/CopyField'
+import CursorGrid from '@presentation/components/CursorGrid'
+import DotGrid from '@presentation/components/DotGrid'
+import GlowCard from '@presentation/components/GlowCard'
+import IntegrationSection from '@presentation/components/IntegrationSection'
+import MyMemoriesSection from '@presentation/components/MyMemoriesSection'
+import OrbitalSphere from '@presentation/components/OrbitalSphere'
+import PillTabs from '@presentation/components/PillTabs'
 
 interface HomePageProps {
   project: ProjectInfo
   guides: readonly IntegrationGuide[]
   clients: readonly ConnectClient[]
+  getStudentMemoryUseCase: GetStudentMemoryUseCase
+  studentSessionUseCase: StudentSessionUseCase
+  buildKnowledgeGraphUseCase: BuildKnowledgeGraphUseCase
+  buildContentTreeUseCase: BuildContentTreeUseCase
 }
 
-const tabs = [
+const navTabs = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'como-funciona', label: 'Qué hacemos' },
-  { id: 'conectar', label: 'Conectar' },
   { id: 'integraciones', label: 'Guía de integración' },
   { id: 'limitaciones', label: 'Limitaciones' },
+] as const
+
+const mobileActionTabs = [
+  { id: 'mis-memorias', label: 'Mis Memorias' },
+  { id: 'conectar', label: 'Conectar mi IA' },
+] as const
+
+const tabs = [
+  ...navTabs,
+  { id: 'mis-memorias', label: 'Mis Memorias' },
+  { id: 'conectar', label: 'Conectar' },
 ] as const
 
 type TabId = (typeof tabs)[number]['id']
@@ -32,7 +53,15 @@ function tabFromHash(): TabId {
   return tabs.find((tab) => tab.id === hash)?.id ?? 'inicio'
 }
 
-export default function HomePage({ project, guides, clients }: HomePageProps) {
+export default function HomePage({
+  project,
+  guides,
+  clients,
+  getStudentMemoryUseCase,
+  studentSessionUseCase,
+  buildKnowledgeGraphUseCase,
+  buildContentTreeUseCase,
+}: HomePageProps) {
   const [activeTab, setActiveTab] = useState<TabId>(tabFromHash)
 
   useEffect(() => {
@@ -60,15 +89,15 @@ export default function HomePage({ project, guides, clients }: HomePageProps) {
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let nextIndex: number
     switch (event.key) {
-      case 'ArrowRight': nextIndex = (index + 1) % tabs.length; break
-      case 'ArrowLeft': nextIndex = (index - 1 + tabs.length) % tabs.length; break
+      case 'ArrowRight': nextIndex = (index + 1) % navTabs.length; break
+      case 'ArrowLeft': nextIndex = (index - 1 + navTabs.length) % navTabs.length; break
       case 'Home': nextIndex = 0; break
-      case 'End': nextIndex = tabs.length - 1; break
+      case 'End': nextIndex = navTabs.length - 1; break
       default: return
     }
     event.preventDefault()
-    selectTab(tabs[nextIndex].id)
-    document.getElementById(`tab-${tabs[nextIndex].id}`)?.focus()
+    selectTab(navTabs[nextIndex].id)
+    document.getElementById(`tab-${navTabs[nextIndex].id}`)?.focus()
   }
 
   return (
@@ -84,7 +113,14 @@ export default function HomePage({ project, guides, clients }: HomePageProps) {
             <span>Open<span className="brand-light">Mind</span><span className="brand-dot">.</span></span>
           </a>
           <div className="header-actions">
-            <PillTabs tabs={tabs} activeTab={activeTab} onSelect={selectTab} onKeyDown={handleTabKeyDown} />
+            <PillTabs
+              tabs={navTabs}
+              mobileActions={mobileActionTabs}
+              activeTab={activeTab}
+              onSelect={selectTab}
+              onKeyDown={handleTabKeyDown}
+            />
+            <button type="button" className="button button-secondary header-cta" onClick={() => selectTab('mis-memorias')}>Mis Memorias</button>
             <button type="button" className="button button-primary header-cta" onClick={() => selectTab('conectar')}>Conectar mi IA</button>
           </div>
         </div>
@@ -142,7 +178,16 @@ export default function HomePage({ project, guides, clients }: HomePageProps) {
         </section>
         </div>
 
-        <div role="tabpanel" id="panel-conectar" aria-labelledby="tab-conectar" tabIndex={0} hidden={activeTab !== 'conectar'}>
+        <div role="tabpanel" id="panel-mis-memorias" aria-label="Mis Memorias" tabIndex={0} hidden={activeTab !== 'mis-memorias'}>
+        <MyMemoriesSection
+          getStudentMemoryUseCase={getStudentMemoryUseCase}
+          studentSessionUseCase={studentSessionUseCase}
+          buildKnowledgeGraphUseCase={buildKnowledgeGraphUseCase}
+          buildContentTreeUseCase={buildContentTreeUseCase}
+        />
+        </div>
+
+        <div role="tabpanel" id="panel-conectar" aria-label="Conectar" tabIndex={0} hidden={activeTab !== 'conectar'}>
         <ConnectSection mcpUrl={project.mcpUrl} clients={clients} />
         </div>
 

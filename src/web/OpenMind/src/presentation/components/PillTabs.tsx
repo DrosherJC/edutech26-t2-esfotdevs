@@ -8,12 +8,19 @@ interface Tab<Id extends string> {
 
 interface PillTabsProps<Id extends string> {
   tabs: readonly Tab<Id>[]
+  mobileActions?: readonly Tab<Id>[]
   activeTab: Id
   onSelect: (id: Id) => void
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>, index: number) => void
 }
 
-export default function PillTabs<Id extends string>({ tabs, activeTab, onSelect, onKeyDown }: PillTabsProps<Id>) {
+export default function PillTabs<Id extends string>({
+  tabs,
+  mobileActions = [],
+  activeTab,
+  onSelect,
+  onKeyDown,
+}: PillTabsProps<Id>) {
   const [open, setOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -92,6 +99,20 @@ export default function PillTabs<Id extends string>({ tabs, activeTab, onSelect,
             <span className="pill-nav-label">{tab.label}</span>
           </button>
         ))}
+        {mobileActions.length > 0 && (
+          <div className="pill-nav-mobile-actions">
+            {mobileActions.map((action) => (
+              <button
+                type="button"
+                key={action.id}
+                aria-current={activeTab === action.id ? 'page' : undefined}
+                onClick={() => choose(action.id)}
+              >
+                <span className="pill-nav-label">{action.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </nav>
   )

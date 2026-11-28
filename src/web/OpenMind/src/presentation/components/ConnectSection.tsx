@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import type { ConnectClient } from '../../domain/project'
+import type { ConnectClient } from '@domain/entities/ConnectClient'
 import CopyField from './CopyField'
 import GlowCard from './GlowCard'
 
