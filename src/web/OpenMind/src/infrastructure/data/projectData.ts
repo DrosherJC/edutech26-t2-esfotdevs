@@ -1,4 +1,6 @@
-import type { ConnectClient, IntegrationGuide, ProjectInfo } from '../domain/project'
+import type { ConnectClient } from '@domain/entities/ConnectClient'
+import type { IntegrationGuide } from '@domain/entities/IntegrationGuide'
+import type { ProjectInfo } from '@domain/entities/ProjectInfo'
 
 const mcpUrl = 'https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp'
 
