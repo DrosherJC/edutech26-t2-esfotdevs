@@ -1,6 +1,8 @@
 import { BuildContentTreeUseCase } from '@application/use-cases/BuildContentTreeUseCase'
 import { BuildKnowledgeGraphUseCase } from '@application/use-cases/BuildKnowledgeGraphUseCase'
 import { CalculateUsagePriceUseCase } from '@application/use-cases/CalculateUsagePriceUseCase'
+import { GetPaymentGatewayStatusUseCase } from '@application/use-cases/GetPaymentGatewayStatusUseCase'
+import { ResolvePaymentReturnUseCase } from '@application/use-cases/ResolvePaymentReturnUseCase'
 import { StartUsageCheckoutUseCase } from '@application/use-cases/StartUsageCheckoutUseCase'
 import { GetConnectClientsUseCase } from '@application/use-cases/GetConnectClientsUseCase'
 import { GetIntegrationGuidesUseCase } from '@application/use-cases/GetIntegrationGuidesUseCase'
@@ -9,8 +11,8 @@ import { GetStudentMemoryUseCase } from '@application/use-cases/GetStudentMemory
 import { StudentSessionUseCase } from '@application/use-cases/StudentSessionUseCase'
 import { StaticConnectClientRepository } from '@infrastructure/repositories/StaticConnectClientRepository'
 import { StaticIntegrationGuideRepository } from '@infrastructure/repositories/StaticIntegrationGuideRepository'
-import { PendingPaymentGateway } from '@infrastructure/repositories/PendingPaymentGateway'
 import { StaticProjectRepository } from '@infrastructure/repositories/StaticProjectRepository'
+import { StripePaymentGateway } from '@infrastructure/repositories/StripePaymentGateway'
 import { SupabaseAuthRepository } from '@infrastructure/repositories/SupabaseAuthRepository'
 import { SupabaseMemoryRepository } from '@infrastructure/repositories/SupabaseMemoryRepository'
 import HomePage from '@presentation/pages/HomePage'
@@ -24,7 +26,10 @@ const studentSessionUseCase = new StudentSessionUseCase(new SupabaseAuthReposito
 const buildKnowledgeGraphUseCase = new BuildKnowledgeGraphUseCase()
 const buildContentTreeUseCase = new BuildContentTreeUseCase()
 const calculateUsagePriceUseCase = new CalculateUsagePriceUseCase()
-const startUsageCheckoutUseCase = new StartUsageCheckoutUseCase(new PendingPaymentGateway())
+const paymentGateway = new StripePaymentGateway()
+const startUsageCheckoutUseCase = new StartUsageCheckoutUseCase(paymentGateway)
+const getPaymentGatewayStatusUseCase = new GetPaymentGatewayStatusUseCase(paymentGateway)
+const resolvePaymentReturnUseCase = new ResolvePaymentReturnUseCase(paymentGateway)
 
 export default function App() {
   return (
@@ -38,6 +43,8 @@ export default function App() {
       buildContentTreeUseCase={buildContentTreeUseCase}
       calculateUsagePriceUseCase={calculateUsagePriceUseCase}
       startUsageCheckoutUseCase={startUsageCheckoutUseCase}
+      getPaymentGatewayStatusUseCase={getPaymentGatewayStatusUseCase}
+      resolvePaymentReturnUseCase={resolvePaymentReturnUseCase}
     />
   )
 }

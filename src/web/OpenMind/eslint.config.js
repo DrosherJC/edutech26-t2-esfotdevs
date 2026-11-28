@@ -50,6 +50,12 @@ export default defineConfig([
       '@typescript-eslint/no-explicit-any': 'warn',
     },
   },
+  {
+    files: ['vite.config.ts', 'api/**/*.ts'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
   // Clean Architecture: Shared no puede depender de ninguna capa ni de React
   {
     files: ['src/shared/**/*.{ts,tsx}'],

@@ -1,19 +1,53 @@
+import fs from 'node:fs'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import path from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
+import type { Plugin } from 'vite'
+import { handleStripeCheckoutRequest } from './api/create-checkout-session.ts'
+
+function stripeDevMiddleware(env: Record<string, string>): Plugin {
+  const endpointPath = (env.VITE_STRIPE_CHECKOUT_URL || '/api/create-checkout-session').split('?')[0] || '/api/create-checkout-session'
+
+  const attach = (middlewares: { use: (route: string, fn: (req: IncomingMessage, res: ServerResponse) => void) => void }) => {
+    middlewares.use(endpointPath, (req, res) => {
+      void handleStripeCheckoutRequest(req, res, { ...process.env, ...env })
+    })
+  }
+
+  return {
+    name: 'openmind-stripe-checkout-middleware',
+    configureServer(server) {
+      attach(server.middlewares)
+    },
+    configurePreviewServer(server) {
+      attach(server.middlewares)
+    },
+  }
+}
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '@domain': fileURLToPath(new URL('./src/domain', import.meta.url)),
-      '@application': fileURLToPath(new URL('./src/application', import.meta.url)),
-      '@infrastructure': fileURLToPath(new URL('./src/infrastructure', import.meta.url)),
-      '@presentation': fileURLToPath(new URL('./src/presentation', import.meta.url)),
-      '@shared': fileURLToPath(new URL('./src/shared', import.meta.url)),
+export default defineConfig(({ mode }) => {
+  const appRoot = fileURLToPath(new URL('.', import.meta.url))
+  const repoRoot = fileURLToPath(new URL('../../..', import.meta.url))
+  const hasLocalEnv = fs.existsSync(path.join(appRoot, '.env')) || fs.existsSync(path.join(appRoot, '.env.local'))
+  const envDir = hasLocalEnv ? appRoot : repoRoot
+  const env = loadEnv(mode, envDir, '')
+
+  return {
+    envDir,
+    plugins: [react(), tailwindcss(), stripeDevMiddleware(env)],
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        '@domain': fileURLToPath(new URL('./src/domain', import.meta.url)),
+        '@application': fileURLToPath(new URL('./src/application', import.meta.url)),
+        '@infrastructure': fileURLToPath(new URL('./src/infrastructure', import.meta.url)),
+        '@presentation': fileURLToPath(new URL('./src/presentation', import.meta.url)),
+        '@shared': fileURLToPath(new URL('./src/shared', import.meta.url)),
+      },
     },
-  },
+  }
 })

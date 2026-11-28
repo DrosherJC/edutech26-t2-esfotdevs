@@ -3,6 +3,8 @@ import type { KeyboardEvent } from 'react'
 import type { BuildContentTreeUseCase } from '@application/use-cases/BuildContentTreeUseCase'
 import type { BuildKnowledgeGraphUseCase } from '@application/use-cases/BuildKnowledgeGraphUseCase'
 import type { CalculateUsagePriceUseCase } from '@application/use-cases/CalculateUsagePriceUseCase'
+import type { GetPaymentGatewayStatusUseCase } from '@application/use-cases/GetPaymentGatewayStatusUseCase'
+import type { ResolvePaymentReturnUseCase } from '@application/use-cases/ResolvePaymentReturnUseCase'
 import type { StartUsageCheckoutUseCase } from '@application/use-cases/StartUsageCheckoutUseCase'
 import type { GetStudentMemoryUseCase } from '@application/use-cases/GetStudentMemoryUseCase'
 import type { StudentSessionUseCase } from '@application/use-cases/StudentSessionUseCase'
@@ -31,6 +33,8 @@ interface HomePageProps {
   buildContentTreeUseCase: BuildContentTreeUseCase
   calculateUsagePriceUseCase: CalculateUsagePriceUseCase
   startUsageCheckoutUseCase: StartUsageCheckoutUseCase
+  getPaymentGatewayStatusUseCase: GetPaymentGatewayStatusUseCase
+  resolvePaymentReturnUseCase: ResolvePaymentReturnUseCase
 }
 
 const navTabs = [
@@ -53,7 +57,8 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]['id']
 
-function tabFromHash(): TabId {
+function tabFromHash(hasPendingPaymentReturn: boolean): TabId {
+  if (hasPendingPaymentReturn) return 'precios'
   const hash = window.location.hash.slice(1)
   return tabs.find((tab) => tab.id === hash)?.id ?? 'inicio'
 }
@@ -68,13 +73,15 @@ export default function HomePage({
   buildContentTreeUseCase,
   calculateUsagePriceUseCase,
   startUsageCheckoutUseCase,
+  getPaymentGatewayStatusUseCase,
+  resolvePaymentReturnUseCase,
 }: HomePageProps) {
-  const [activeTab, setActiveTab] = useState<TabId>(tabFromHash)
+  const [activeTab, setActiveTab] = useState<TabId>(() => tabFromHash(resolvePaymentReturnUseCase.hasPendingReturn()))
 
   useEffect(() => {
     const syncTab = () => {
       if (tabs.some((tab) => `#${tab.id}` === window.location.hash) || !window.location.hash) {
-        setActiveTab(tabFromHash())
+        setActiveTab(tabFromHash(resolvePaymentReturnUseCase.hasPendingReturn()))
       }
     }
     window.addEventListener('popstate', syncTab)
@@ -83,7 +90,7 @@ export default function HomePage({
       window.removeEventListener('popstate', syncTab)
       window.removeEventListener('hashchange', syncTab)
     }
-  }, [])
+  }, [resolvePaymentReturnUseCase])
 
   function selectTab(id: TabId) {
     if (window.location.hash !== `#${id}`) {
@@ -225,7 +232,13 @@ export default function HomePage({
         <IntegrationSection guides={guides} providers={project.providers} />
         </div>
         <div role="tabpanel" id="panel-precios" aria-labelledby="tab-precios" tabIndex={0} hidden={activeTab !== 'precios'}>
-        <PricingSection calculateUsagePriceUseCase={calculateUsagePriceUseCase} startUsageCheckoutUseCase={startUsageCheckoutUseCase} />
+        <PricingSection
+          calculateUsagePriceUseCase={calculateUsagePriceUseCase}
+          startUsageCheckoutUseCase={startUsageCheckoutUseCase}
+          getPaymentGatewayStatusUseCase={getPaymentGatewayStatusUseCase}
+          resolvePaymentReturnUseCase={resolvePaymentReturnUseCase}
+          onGoToMemories={() => selectTab('mis-memorias')}
+        />
         </div>
       </main>
       <footer className="footer">

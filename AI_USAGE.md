@@ -13,7 +13,7 @@ Este documento detalla de forma transparente las herramientas de inteligencia ar
 | Herramienta | Área principal | Aporte clave |
 |---|---|---|
 | **GitHub Copilot** | Desarrollo Web (`src/web/OpenMind`) | Estructura del frontend con Clean Architecture, conexión del proyecto e integración de animaciones (React Bits y Motion). |
-| **Antigravity** | Arquitectura, contexto e integración | Cambio entre agentes, análisis integral del proyecto, refactorización de carpetas, refuerzo de patrones de diseño y configuración de conexiones de memoria. |
+| **Antigravity** | Arquitectura, contexto e integración, pasarela de pago | Cambio entre agentes, análisis integral del proyecto, refactorización de carpetas, refuerzo de patrones de diseño y configuración de conexiones de memoria. Para la pasarela de pago, se apoyó en la integración y validación de los flujos de Stripe. |
 | **Claude Code** | Vaults, Obsidian, n8n y Base de Datos | Creación y poblado de vaults de prueba, guías y corrección de bugs en Obsidian Git, reglas de aislamiento de memorias, flujos de n8n y migraciones de Supabase. |
 
 ---
@@ -28,7 +28,14 @@ Utilizado principalmente en la construcción y estructuración de la aplicación
 - **Arquitectura en capas:** Estructuración del código fuente aplicando **Clean Architecture**, separando responsabilidades en capas diferenciadas (`domain`, `application`, `infrastructure` y `presentation`).
 
 ### 2. Antigravity
-Utilizado como entorno de apoyo estratégico, análisis transversal y refinamiento arquitectónico del proyecto:
+## Detalle por herramienta
+
+### 0. Pasarela de pago (Stripe)
+Integración y validación de los flujos de pago mediante Stripe:
+
+- **Configuración de endpoints:** Implementación de los endpoints necesarios para la creación de sesiones de pago con Stripe.
+- **Validación de flujos de pago:** Pruebas y aseguramiento de que los flujos de pago funcionen correctamente en el entorno de desarrollo.
+- **Integración con el frontend:** Conexión de los flujos de pago con la interfaz de usuario de la aplicación web (**OpenMind**).
 
 - **Cambio y coordinación entre agentes:** Transición ágil entre distintos agentes según la naturaleza de cada tarea (análisis, diseño, refactorización e integración).
 - **Contexto global y análisis completo del proyecto:** Revisión integral del repositorio para mantener coherencia técnica entre la web, la capa de integración y los vaults.
