@@ -1,5 +1,5 @@
-import { getChatGptGuideSteps, getIntegrationGuides, getProjectInfo } from './application/projectSelectors'
-import { chatGptGuideSteps, integrationGuides, projectInfo } from './infrastructure/projectData'
+import { getConnectClients, getIntegrationGuides, getProjectInfo } from './application/projectSelectors'
+import { connectClients, integrationGuides, projectInfo } from './infrastructure/projectData'
 import HomePage from './presentation/HomePage'
 import './App.css'
 
@@ -8,7 +8,7 @@ export default function App() {
     <HomePage
       project={getProjectInfo(projectInfo)}
       guides={getIntegrationGuides(integrationGuides)}
-      chatGptSteps={getChatGptGuideSteps(chatGptGuideSteps)}
+      clients={getConnectClients(connectClients)}
     />
   )
 }

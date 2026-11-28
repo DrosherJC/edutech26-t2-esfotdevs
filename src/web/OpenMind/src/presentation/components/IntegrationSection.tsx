@@ -14,9 +14,6 @@ export default function IntegrationSection({ guides, providers }: IntegrationSec
           <h2>Guía de integración <span>para tu forma de estudiar.</span></h2>
           <p>Conecta tus herramientas y materiales para que cada sesión parta de lo que ya sabes.</p>
         </div>
-        <p className="integration-notice">
-          El proyecto está en construcción. Las URL del servidor MCP, el chat y el formulario dependen de tu despliegue; aún no hay una demo pública indicada.
-        </p>
         <div className="guide-grid">
           {guides.map((guide) => (
             <GlowCard key={guide.title}>
@@ -33,8 +30,8 @@ export default function IntegrationSection({ guides, providers }: IntegrationSec
         <GlowCard className="provider-card">
           <div className="provider-line">
             <div>
-              <h3>Rotación del chat propio</h3>
-              <p>Cuando se agota una cuota, el chat propio rota entre proveedores en este orden:</p>
+              <h3>Modelos que convierten tus archivos en notas</h3>
+              <p>Si el primero no responde, OpenMind pasa al siguiente. Los embeddings usan siempre un solo modelo para que tus búsquedas sean comparables.</p>
             </div>
             <ol className="providers">
               {providers.map((provider) => <li key={provider}>{provider}</li>)}
