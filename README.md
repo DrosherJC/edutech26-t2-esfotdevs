@@ -4,7 +4,7 @@
 
 **Hackathon EduTech Eight Academy by n8n · Track T2 – Infraestructura de sistemas estudiantiles**
 
-Una capa de memoria abierta y compartida para estudiantes: estudian con la IA que prefieran (ChatGPT, Gemini, Claude) y lo importante se guarda en **su** memoria, consultable desde cualquier otra IA y organizada como grafo en Obsidian.
+Una capa de memoria abierta y compartida para estudiantes: estudian con la IA que prefieran (ChatGPT, Gemini, Claude, Grok) y lo importante se guarda en **su** memoria, consultable desde cualquier otra IA y organizada como grafo en Obsidian.
 
 > **Pruébalo:** web [openmind-epn.vercel.app](https://openmind-epn.vercel.app) · servidor MCP `https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp` (pasos en la [sección 6](#6-cómo-correrlo)).
 
@@ -49,7 +49,7 @@ Entrevista realizada el 27/11/2026 (videollamada, 7 min). 🎥 [Ver video de la 
 
 ### Qué validó y qué cambió
 
-- **Validó** la memoria compartida entre IAs (hallazgos 4 y 7) y el chat con modelos gratuitos (hallazgo 6).
+- **Validó** la memoria compartida entre IAs (hallazgos 4 y 7) y que el conocimiento no dependa de una sola IA: si se agota la cuota gratuita de una, el estudiante sigue en otra sin perder su contexto (hallazgo 6).
 - **Agregamos** la carga del **sílabo y las diapositivas del docente** como contexto prioritario, para que las respuestas respeten el nivel y la progresión de la materia (hallazgos 3 y 5).
 - **Oportunidad futura:** un adaptador para OneDrive institucional, donde los estudiantes ya guardan su material (hallazgo 2).
 
@@ -57,7 +57,7 @@ Entrevista realizada el 27/11/2026 (videollamada, 7 min). 🎥 [Ver video de la 
 
 ## 4. Solución: lo que funciona hoy
 
-OpenMind es un **servidor MCP**: cualquier IA compatible (Claude, ChatGPT, Gemini CLI, Cursor) se conecta con una sola URL y comparte la misma memoria del estudiante.
+OpenMind es un **servidor MCP**: cualquier IA compatible con MCP (ChatGPT, Gemini, Claude, Grok, Cursor…) se conecta con una sola URL y comparte la misma memoria del estudiante. Si se le acaba la cuota gratuita de una IA, sigue en otra con el mismo contexto.
 
 | Herramienta | Qué hace |
 |---|---|
@@ -87,7 +87,7 @@ Cada capa es un conjunto de workflows y las dependencias apuntan hacia adentro: 
 ```mermaid
 flowchart TB
     subgraph E[Entradas]
-        IA[Claude · ChatGPT · Gemini CLI] -->|OAuth 2.1| EF[Edge Function mcp<br/>Supabase]
+        IA[ChatGPT · Gemini · Claude · Grok] -->|OAuth 2.1| EF[Edge Function mcp<br/>Supabase]
         EF -->|token del estudiante| WH[mcp_supabase<br/>webhook n8n]
         IA2[IA con cuenta n8n] --> MT[mcp_servidor<br/>MCP Server Trigger]
         WEB[Web · Mis memorias] -->|mi_memoria| SB
@@ -175,7 +175,7 @@ vaults/vault-01..10/       un vault de Obsidian por estudiante, donde n8n escrib
 ### Probar la demo
 
 1. Copia la URL del MCP: `https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp`
-2. Agrégala como conector en tu IA. Los pasos para Claude, ChatGPT y Gemini CLI están en la pestaña **Conectar** de [la web](https://openmind-epn.vercel.app).
+2. Agrégala como conector en tu IA. Los pasos para Claude, ChatGPT y Gemini CLI están en la pestaña **Conectar** de [la web](https://openmind-epn.vercel.app); en Grok u otro cliente MCP se agrega la misma URL como servidor remoto.
 3. Se abre OpenMind: entra con el enlace que llega a tu correo y pulsa **Permitir**.
 4. Estudia como siempre, o comparte un sílabo. Luego revisa **Mis memorias** en la web, o abre tu vault en Obsidian.
 
@@ -212,7 +212,6 @@ vaults/vault-01..10/       un vault de Obsidian por estudiante, donde n8n escrib
 - Por ahora se entra con enlace por correo; el inicio de sesión con Google no está configurado.
 
 **Próximos pasos:**
-- Chat propio con modelos gratuitos y rotación de proveedores, para quien no paga una IA (hallazgo 6).
 - Formulario para que el docente suba el sílabo y las diapositivas originales.
 - Adaptador para OneDrive institucional (hallazgo 2).
 - Vaults privados por estudiante.
