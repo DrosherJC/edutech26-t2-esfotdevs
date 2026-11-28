@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { BuildContentTreeUseCase } from '@application/use-cases/BuildContentTreeUseCase'
 import type { BuildKnowledgeGraphUseCase } from '@application/use-cases/BuildKnowledgeGraphUseCase'
+import type { CalculateUsagePriceUseCase } from '@application/use-cases/CalculateUsagePriceUseCase'
+import type { StartUsageCheckoutUseCase } from '@application/use-cases/StartUsageCheckoutUseCase'
 import type { GetStudentMemoryUseCase } from '@application/use-cases/GetStudentMemoryUseCase'
 import type { StudentSessionUseCase } from '@application/use-cases/StudentSessionUseCase'
 import type { ConnectClient } from '@domain/entities/ConnectClient'
@@ -17,6 +19,7 @@ import IntegrationSection from '@presentation/components/IntegrationSection'
 import MyMemoriesSection from '@presentation/components/MyMemoriesSection'
 import OrbitalSphere from '@presentation/components/OrbitalSphere'
 import PillTabs from '@presentation/components/PillTabs'
+import PricingSection from '@presentation/components/PricingSection'
 
 interface HomePageProps {
   project: ProjectInfo
@@ -26,12 +29,15 @@ interface HomePageProps {
   studentSessionUseCase: StudentSessionUseCase
   buildKnowledgeGraphUseCase: BuildKnowledgeGraphUseCase
   buildContentTreeUseCase: BuildContentTreeUseCase
+  calculateUsagePriceUseCase: CalculateUsagePriceUseCase
+  startUsageCheckoutUseCase: StartUsageCheckoutUseCase
 }
 
 const navTabs = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'informacion', label: 'Información' },
   { id: 'integraciones', label: 'Guía de integración' },
+  { id: 'precios', label: 'Precios' },
 ] as const
 
 const mobileActionTabs = [
@@ -60,6 +66,8 @@ export default function HomePage({
   studentSessionUseCase,
   buildKnowledgeGraphUseCase,
   buildContentTreeUseCase,
+  calculateUsagePriceUseCase,
+  startUsageCheckoutUseCase,
 }: HomePageProps) {
   const [activeTab, setActiveTab] = useState<TabId>(tabFromHash)
 
@@ -215,6 +223,9 @@ export default function HomePage({
 
         <div role="tabpanel" id="panel-integraciones" aria-labelledby="tab-integraciones" tabIndex={0} hidden={activeTab !== 'integraciones'}>
         <IntegrationSection guides={guides} providers={project.providers} />
+        </div>
+        <div role="tabpanel" id="panel-precios" aria-labelledby="tab-precios" tabIndex={0} hidden={activeTab !== 'precios'}>
+        <PricingSection calculateUsagePriceUseCase={calculateUsagePriceUseCase} startUsageCheckoutUseCase={startUsageCheckoutUseCase} />
         </div>
       </main>
       <footer className="footer">
