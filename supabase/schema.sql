@@ -18,10 +18,12 @@ create table archivos (
   estudiante text not null default 'demo',
   nombre text not null,
   ruta_storage text not null,
-  tipo text not null check (tipo in ('pdf', 'imagen', 'silabo', 'diapositivas')),
+  tipo text not null check (tipo in ('pdf', 'imagen', 'silabo', 'diapositivas', 'documento')),
   materia text,
   creado_en timestamptz not null default now()
 );
+
+create unique index archivos_estudiante_ruta_idx on archivos (estudiante, ruta_storage);
 
 create table uso_modelos (
   id bigserial primary key,
