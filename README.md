@@ -1,10 +1,12 @@
-# Memoria Abierta 🧠
+# OpenMind · Memoria Abierta 🧠
 
 > La memoria es del estudiante, no de la IA.
 
 **Hackathon EduTech Eight Academy by n8n · Track T2 – Infraestructura de sistemas estudiantiles**
 
-Una capa de memoria abierta y compartida para estudiantes: estudian con la IA que prefieran (ChatGPT, Gemini, Claude o nuestro chat gratuito) y lo importante se guarda en **su** memoria, consultable desde cualquier otra IA y organizada visualmente en Obsidian.
+Una capa de memoria abierta y compartida para estudiantes: estudian con la IA que prefieran (ChatGPT, Gemini, Claude, Grok) y lo importante se guarda en **su** memoria, consultable desde cualquier otra IA y organizada como grafo en Obsidian.
+
+> **Pruébalo:** web [openmind-epn.vercel.app](https://openmind-epn.vercel.app) · servidor MCP `https://openmind-epn.vercel.app/mcp` (pasos en la [sección 6](#6-cómo-correrlo)).
 
 ---
 
@@ -47,186 +49,176 @@ Entrevista realizada el 27/11/2026 (videollamada, 7 min). 🎥 [Ver video de la 
 
 ### Qué validó y qué cambió
 
-- **Validó** la memoria compartida entre IAs (hallazgos 4 y 7) y el chat con modelos gratuitos (hallazgo 6).
+- **Validó** la memoria compartida entre IAs (hallazgos 4 y 7) y que el conocimiento no dependa de una sola IA: si se agota la cuota gratuita de una, el estudiante sigue en otra sin perder su contexto (hallazgo 6).
 - **Agregamos** la carga del **sílabo y las diapositivas del docente** como contexto prioritario, para que las respuestas respeten el nivel y la progresión de la materia (hallazgos 3 y 5).
 - **Oportunidad futura:** un adaptador para OneDrive institucional, donde los estudiantes ya guardan su material (hallazgo 2).
 
 > Por privacidad, no registramos nombres ni datos sensibles; usamos códigos.
 
-## 4. Solución
+## 4. Solución: lo que funciona hoy
 
-Dos entradas que alimentan **la misma memoria**:
-
-### 4.1 Servidor MCP (para quien ya usa una IA)
-n8n expone un servidor MCP con herramientas que cualquier IA compatible puede usar:
+OpenMind es un **servidor MCP**: cualquier IA compatible con MCP (ChatGPT, Gemini, Claude, Grok, Cursor…) se conecta con una sola URL y comparte la misma memoria del estudiante. Si se le acaba la cuota gratuita de una IA, sigue en otra con el mismo contexto.
 
 | Herramienta | Qué hace |
 |---|---|
-| `guardar_nota` | Guarda un concepto, duda resuelta o fecha importante |
-| `buscar_memoria` | Busca por significado en la memoria del estudiante |
-| `listar_temas` | Lista materias y temas guardados |
+| `guardar_nota` | Guarda lo importante (concepto, duda resuelta, ejercicio, fecha, resumen de clase) como nota corta, enlazada a lo que el estudiante ya sabe |
+| `buscar_memoria` | Busca por significado (pgvector) lo que el estudiante aprendió, aunque haya sido con otra IA |
+| `listar_temas` | Lista sus materias y cuántas notas tiene en cada una |
+| `ingerir_archivo` | Convierte un sílabo, unas diapositivas, un PDF o una foto de la pizarra en notas con sus fechas y conceptos |
 
-Las reglas de qué guardar viajan en la descripción de cada herramienta, así funcionan en cualquier cliente MCP. Se complementan con una skill para Claude y un prompt equivalente para otras IAs.
+- **Automático:** las instrucciones del servidor le piden a la IA consultar la memoria antes de explicar, guardar lo importante sin pedir permiso e ingerir cada archivo o imagen apenas el estudiante lo comparte.
+- **Al nivel del curso:** el sílabo y el material del docente quedan en la memoria, así la IA parte de la progresión real de la materia (hallazgos 3 y 5).
+- **Cuenta propia, sin fricción:** al conectar, la IA abre la página de OpenMind; el estudiante entra con Google o con un enlace a su correo y pulsa **Permitir** (OAuth 2.1 de Supabase). Su código `EST-xxx` se crea solo. Nadie necesita cuenta de n8n.
+- **Un grafo que crece solo:** cada estudiante tiene su vault de Obsidian. Cada concepto se enlaza a la nota que ya existe; si aún no hay nota, se crea una **por estudiar**, así el grafo muestra lo que sabe y lo que le falta.
+- **Web:** [openmind-epn.vercel.app](https://openmind-epn.vercel.app) explica cómo conectar cada IA y tiene **Mis memorias**, con el grafo 2D/3D, el explorador y las notas del estudiante.
+- **Reglas de calidad en el servidor:** la materia se valida contra las del estudiante (si la IA manda el tema en vez de la asignatura, se le responde con las materias válidas para que corrija), máximo 4 conceptos por nota y una nota con el mismo título reemplaza a la anterior en vez de duplicarse.
 
-### 4.2 Chat propio gratuito (para quien no paga una IA)
-n8n actúa como intermediario:
+### Recorrido de una nota
 
-1. Recibe el mensaje del estudiante.
-2. Busca contexto relevante en la memoria (en lugar de enviar todo el historial → ahorra tokens).
-3. Responde con modelos gratuitos y rota automáticamente si uno agota su cuota:
-   `Gateway credits n8n → Gemini → Groq → OpenRouter (free)`
-4. Extrae lo importante de la conversación y lo guarda.
+1. En Claude, el estudiante pregunta por los ciclos. Claude llama a `buscar_memoria` y explica a partir de lo que ya vio.
+2. Al terminar, Claude llama a `guardar_nota`. n8n valida la materia, enlaza los conceptos y guarda la nota en Supabase (con su embedding) y en `vaults/vault-01/materias/programacion-basica/conceptos/`.
+3. Obsidian Git baja la nota y aparece en el grafo, conectada al sílabo y a las notas relacionadas.
+4. Al día siguiente, en Gemini, `buscar_memoria` encuentra esa nota: el contexto no se perdió al cambiar de IA (hallazgo 7).
 
-### 4.3 Organización visual
-Cada dato se guarda como nota Markdown con enlaces `[[concepto]]`. La vista de grafo de Obsidian arma el mapa de conocimiento automáticamente.
+## 5. Arquitectura (Clean Architecture sobre n8n)
 
-### 4.4 Carga de material y contexto del curso
-Formulario de n8n para subir PDFs e imágenes, que se extraen, resumen y convierten en notas. El **sílabo y las diapositivas del docente** se marcan como contexto del curso: al responder, la IA prioriza el nivel y el orden de los temas de la materia, en lugar de dar ejercicios genéricos.
-
-## 5. Arquitectura propuesta (Clean Architecture)
-
-![Arquitectura](docs/arquitectura.png)
-
-Aplicamos Clean Architecture sobre n8n: cada capa es un conjunto de workflows y las dependencias apuntan siempre hacia adentro. Los triggers no conocen Supabase ni los modelos; solo llaman a casos de uso, y los casos de uso solo hablan con puertos (sub-workflows con una entrada y salida fijas).
+Cada capa es un conjunto de workflows y las dependencias apuntan hacia adentro: las entradas solo llaman casos de uso y los casos de uso solo hablan con adaptadores.
 
 ```mermaid
 flowchart TB
-    subgraph E[Entradas - Frameworks y drivers]
-        A[ChatGPT / Gemini / Claude] --> M[MCP Server Trigger]
-        D[Chat Trigger]
-        F[Form Trigger]
+    subgraph E[Entradas]
+        IA[ChatGPT · Gemini · Claude · Grok] -->|OAuth 2.1| WM[openmind-epn.vercel.app/mcp]
+        WM --> EF[Edge Function mcp<br/>Supabase]
+        EF -->|token del estudiante| WH[mcp_supabase<br/>webhook n8n]
+        IA2[IA con cuenta n8n] --> MT[mcp_servidor<br/>MCP Server Trigger]
+        WEB[Web · Mis memorias] -->|mi_memoria| SB
     end
 
     subgraph C[Casos de uso]
         CU1[guardar_nota]
         CU2[buscar_memoria]
         CU3[listar_temas]
-        CU4[conversar]
-        CU5[ingerir_archivo]
+        CU4[ingerir_archivo]
     end
 
-    subgraph N[Dominio]
-        DOM[Nota · Materia · Concepto<br/>Reglas: qué guardar y cómo enlazar]
+    subgraph A[Adaptadores]
+        RN[repo_notas → Supabase pgvector]
+        RU[repo_usuarios → registro EST-xxx]
+        RA[repo_archivos → Supabase Storage]
+        PL[proveedor_llm → gpt-5-mini · Gemini]
+        VA[vault → GitHub .md]
     end
 
-    subgraph P[Puertos y adaptadores]
-        R[repo_notas → Supabase pgvector]
-        V[vault → GitHub .md]
-        L[proveedor_llm → rotación de modelos]
-    end
-
-    M --> CU1 & CU2 & CU3
-    D --> CU4
-    F --> CU5
-    CU1 & CU2 & CU3 & CU4 & CU5 --> DOM
-    CU1 & CU2 & CU3 & CU4 & CU5 --> R & V & L
-    V -->|Obsidian Git| O[Obsidian - grafo]
+    WH & MT --> CU1 & CU2 & CU3 & CU4
+    CU1 & CU2 & CU3 & CU4 --> RU
+    CU1 & CU2 & CU3 --> RN
+    CU1 --> VA
+    CU4 --> RA & PL
+    CU4 -->|cada nota| CU1
+    RN & RU & RA --> SB[(Supabase)]
+    VA -->|Obsidian Git| OB[Obsidian · grafo]
 ```
 
-### Capas
+| Capa | En el proyecto |
+|---|---|
+| **Dominio** | Nota, Materia, Concepto, Sílabo. Reglas: qué guardar, máximo 4 conceptos, materia = asignatura, ruta `materias/<materia>/<tipo>/<titulo>.md`, enlaces `[[slug\|Nombre]]` |
+| **Casos de uso** | `guardar_nota`, `buscar_memoria`, `listar_temas`, `ingerir_archivo` |
+| **Adaptadores** | `repo_notas`, `repo_usuarios`, `repo_archivos` (Supabase), `proveedor_llm` (modelos), `vault` (GitHub) |
+| **Entradas** | `openmind-epn.vercel.app/mcp` → Edge Function `mcp` → webhook `mcp_supabase` (login de Supabase); `mcp_servidor` (MCP Server Trigger de n8n); web |
 
-| Capa | Qué contiene | En el proyecto |
-|---|---|---|
-| **Dominio** | Entidades y reglas de negocio, sin dependencias | Esquema de `Nota` (materia, tipo, conceptos, enlaces) y reglas de qué es importante guardar |
-| **Casos de uso** | Acciones del estudiante | Sub-workflows: `guardar_nota`, `buscar_memoria`, `listar_temas`, `conversar`, `ingerir_archivo` |
-| **Puertos y adaptadores** | Contratos hacia el exterior y sus implementaciones | `repo_notas` (Supabase), `vault` (GitHub), `proveedor_llm` (Gateway credits → Gemini → Groq → OpenRouter) |
-| **Entradas** | Cómo llega el usuario | MCP Server Trigger, Chat Trigger, Form Trigger |
-
-### Por qué importa
-
-- **Cambiar de modelo no toca la lógica:** la rotación vive solo en el adaptador `proveedor_llm`.
-- **Cambiar de infraestructura no toca la lógica:** migrar de Supabase a Azure Database for PostgreSQL implica reemplazar solo `repo_notas`.
-- **Agregar una nueva IA o canal** (Telegram, aula virtual) es agregar una entrada que reutiliza los mismos casos de uso.
+**Por qué importa:**
+- **Cambiar de modelo no toca la lógica:** el modelo de respaldo vive solo en `proveedor_llm`. Los embeddings usan siempre un único modelo (`text-embedding-3-small`) para que las búsquedas sean comparables.
+- **Cambiar de infraestructura no toca la lógica:** migrar de Supabase a otro PostgreSQL es reemplazar los adaptadores `repo_*`.
+- **Agregar una IA o un canal** (Telegram, aula virtual) es agregar una entrada que reutiliza los mismos casos de uso.
+- **Excepción consciente:** `ingerir_archivo` reutiliza `guardar_nota` para no duplicar las reglas del dominio.
 
 ### Estructura del código
 
-Todo vive en `src/`; en la raíz quedan solo los 10 vaults de los estudiantes, donde n8n escribe las notas.
-
 ```
+README.md · AI_USAGE.md · PRIOR_WORK.md · LICENSE · .env.example
+package.json · eslint.config.js · tsconfig.json   lint y tipos para el código de src/
+docs/entrevista/           transcripción de la entrevista DOC-001
+data/                      datos sintéticos
+n8n/                       workflows exportados, con su capa en el nombre
+├── entrada_*.json         mcp_servidor, mcp_supabase
+├── caso_*.json            guardar_nota, buscar_memoria, listar_temas, ingerir_archivo
+└── adaptador_*.json       repo_notas, repo_usuarios, repo_archivos, proveedor_llm, vault
 src/
 ├── integration/
-│   ├── n8n/             workflows exportados de n8n
-│   │   ├── entradas/    mcp_servidor.json, mcp_supabase.json
-│   │   ├── casos_uso/   guardar_nota.json, buscar_memoria.json, listar_temas.json, ingerir_archivo.json
-│   │   └── adaptadores/ repo_notas.json, repo_usuarios.json, repo_archivos.json, proveedor_llm.json, vault.json
 │   ├── supabase/
-│   │   ├── schema.sql   esquema completo (tablas, funciones, triggers, RLS)
-│   │   ├── migraciones/ cambios aplicados en orden (001 a 009)
-│   │   └── functions/mcp/  servidor MCP con login OAuth (Edge Function)
-│   ├── vault/           vault de ejemplo (POO)
-│   ├── docs/            entrevista DOC-001
-│   └── data/            datos sintéticos
-└── web/OpenMind/        página de OpenMind y consentimiento OAuth (React + Vite)
-vaults/vault-01..10/     un vault de Obsidian por estudiante
+│   │   ├── schema.sql     esquema completo (tablas, funciones, triggers, RLS)
+│   │   ├── migraciones/   cambios aplicados en orden (001 a 011)
+│   │   └── functions/mcp/ servidor MCP con login OAuth 2.1 (Edge Function)
+│   ├── vault/             vault de ejemplo (POO)
+│   └── info.md            notas de integración
+└── web/OpenMind/          web en React + Vite, también con Clean Architecture
+    ├── src/domain/        entidades (MemoryNote, StudentMemory, KnowledgeGraph…) y contratos de repositorios
+    ├── src/application/   casos de uso (GetStudentMemory, StudentSession, BuildKnowledgeGraph…)
+    ├── src/infrastructure/  repositorios de Supabase (sesión y mi_memoria), datos estáticos y mock
+    ├── src/presentation/  páginas y componentes: guía de conexión, Mis memorias, grafo 2D/3D
+    └── public/oauth/consent/  página de inicio de sesión y consentimiento OAuth
+vaults/vault-01..10/       un vault de Obsidian por estudiante, donde n8n escribe las notas
 ```
 
 ### Stack
 
 | Capa | Tecnología |
 |---|---|
-| Automatización | n8n Cloud (MCP Server Trigger, Chat Trigger, Form Trigger, AI Agent) |
-| Base de datos y búsqueda | Supabase (PostgreSQL + pgvector) |
-| Almacenamiento de notas | Repositorio GitHub (vault Markdown) |
-| Visualización | Obsidian + plugin Obsidian Git |
-| Modelos de IA | Gateway credits n8n, Gemini, Groq, OpenRouter |
-| Despliegue | n8n Cloud + Supabase Cloud (URLs públicas) |
-
-### Limitaciones conocidas
-
-- MCP no lee el chat completo: solo recibe lo que la IA decide enviar a las herramientas.
-- La rotación de modelos gratuitos aplica solo a nuestro chat, no dentro de ChatGPT o Gemini.
-- ChatGPT requiere plan Plus o superior para conectores MCP.
+| Automatización | n8n Cloud (MCP Server Trigger, Webhook, Execute Workflow, Basic LLM Chain) |
+| Base de datos y búsqueda | Supabase: PostgreSQL + pgvector, Storage |
+| Identidad | Supabase Auth como servidor OAuth 2.1 + Edge Function; correos por SMTP de Brevo |
+| Modelos | Embeddings `text-embedding-3-small`; `gpt-5-mini` con Gemini de respaldo (Gateway credits de n8n) |
+| Notas y grafo | Repositorio GitHub (Markdown) + Obsidian con Obsidian Git |
+| Web | React + Vite en Vercel, que además publica el MCP en `/mcp` y sus metadatos OAuth en la raíz |
 
 ## 6. Cómo correrlo
 
-> En construcción. Se completará en el checkpoint 2.
+### Probar la demo
 
-1. Crear un proyecto en Supabase y ejecutar `src/integration/supabase/schema.sql`.
-2. Importar los workflows de `src/integration/n8n/` en n8n Cloud (o n8n con Docker), en orden: `adaptadores/`, `casos_uso/`, `entradas/`.
-3. Copiar `.env.example` y completar las credenciales.
-4. Clonar el repo del vault y abrirlo en Obsidian con el plugin Obsidian Git.
-5. Conectar la URL del MCP en ChatGPT, Gemini o Claude (ver abajo).
+1. Copia la URL del MCP: `https://openmind-epn.vercel.app/mcp`
+2. Agrégala como conector en tu IA. Los pasos para **ChatGPT, Gemini, Claude y Grok** (y para Gemini CLI, Cursor o VS Code) están en la pestaña **Conectar** de [la web](https://openmind-epn.vercel.app).
+3. Se abre OpenMind: entra con Google o con el enlace que llega a tu correo y pulsa **Permitir**.
+4. Estudia como siempre, o comparte un sílabo. Luego revisa **Mis memorias** en la web, o abre tu vault en Obsidian.
 
-### Acceso de estudiantes (login con Supabase, sin cuentas de n8n)
+### Montarlo desde cero
 
-```
-IA ──OAuth 2.1──► Supabase Auth (Google o enlace por correo)
- │                     ▲
- │        página de consentimiento: web /oauth/consent/
- ▼
-Edge Function mcp (src/integration/supabase/functions/mcp) ── valida el token
- │  reenvía con el token del estudiante
- ▼
-n8n mcp_supabase ── vuelve a validar el token y llama a los casos de uso
-```
-
-- **URL del MCP:** `https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp`
-- Al conectar, la IA abre la página de OpenMind: el estudiante inicia sesión una vez y pulsa **Permitir**. Su código `EST-xxx` se crea solo con su correo la primera vez.
-- Ningún token queda a la vista: la IA guarda y renueva el acceso por su cuenta.
-
-Configuración (una sola vez):
-
-1. **Web en Vercel:** desplegar `src/web/OpenMind` (framework Vite). Publicada en `https://openmind-epn.vercel.app`; la página de consentimiento queda en `/oauth/consent/`.
-2. **Supabase > Authentication > URL Configuration:** Site URL = `https://openmind-epn.vercel.app`; agregar `https://openmind-epn.vercel.app/oauth/consent/**` a Redirect URLs.
-3. **Supabase > Authentication > OAuth Server:** activarlo, Authorization Path = `/oauth/consent/` y permitir el registro dinámico de clientes.
-4. **Supabase > Authentication > Providers:** Email viene activo; para Google, crear un cliente OAuth en Google Cloud con redirect `https://sxiooanldoifxvdjddsy.supabase.co/auth/v1/callback`.
-
-### Vaults de Obsidian (uno por estudiante)
-
-- `vaults/vault-01` a `vault-10`: diez vaults de Obsidian listos, con Obsidian Git configurado.
-- Cada cuenta nueva recibe sola el siguiente vault libre (tabla `vaults` en Supabase).
-- Cada nota guardada se escribe en Supabase y en el vault de su dueño (adaptador `vault` de n8n, commit `docs(vault-XX): …` en `main`). Si la materia es nueva, se crea su sílabo enlazado al `indice`.
-- Para verlo: clonar el repo, abrir `vaults/vault-XX` como vault en Obsidian e instalar el plugin Obsidian Git; baja las notas nuevas cada minuto.
-
-**Demo desplegada:** [openmind-epn.vercel.app](https://openmind-epn.vercel.app) · MCP: `https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp`
+1. **Supabase:** crear el proyecto y ejecutar `src/integration/supabase/schema.sql` (crea tablas, funciones, triggers, RLS y el bucket `material`).
+2. **Auth de Supabase:**
+   - *URL Configuration:* Site URL = URL de la web; en Redirect URLs, `<web>/**` y `http://localhost:5173/**`.
+   - *OAuth Server:* activarlo, Authorization Path = `/oauth/consent/` y registro dinámico de clientes.
+   - *Emails → SMTP:* SMTP propio (Brevo: `smtp-relay.brevo.com:587`) y subir el límite de correos por hora.
+   - *Providers → Google:* cliente OAuth web de Google Cloud con redirect `https://<ref>.supabase.co/auth/v1/callback`; publicar la app en Google para que entre cualquier cuenta.
+3. **Edge Function:** `supabase functions deploy mcp --no-verify-jwt` desde `src/integration/supabase/`. Valida el token por su cuenta y debe responder sin token durante el descubrimiento OAuth.
+   La web la publica en `<web>/mcp` (ver `src/web/OpenMind/vercel.json`): así los metadatos OAuth quedan en la raíz del dominio, donde los buscan Gemini, Grok y el SDK oficial de MCP.
+4. **n8n:**
+   - Importar los workflows de `n8n/` en orden según su prefijo: primero `adaptador_*`, luego `caso_*` y al final `entrada_*`.
+   - Actualizar los IDs de los nodos *Execute Workflow*, que cambian al importar.
+   - Credenciales: *Supabase API* (service role) y *GitHub API* (token clásico con `public_repo`); los modelos usan Gateway credits.
+   - Publicar los workflows.
+5. **Web:** `cd src/web/OpenMind && npm install && npm run dev`. Opcional: `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. Para producción, desplegar en Vercel (framework Vite).
+6. **Obsidian:** clonar el repo, abrir `vaults/vault-XX` como vault e instalar el plugin Obsidian Git, que baja las notas nuevas cada minuto.
 
 ## 7. Datos y privacidad
 
-- Solo usamos datos sintéticos (ver `data/README.md`).
-- Cada estudiante tiene su propia memoria; en una implementación real se agregaría autenticación por usuario y políticas RLS en Supabase.
+- Solo usamos datos sintéticos (ver `data/README.md`) y códigos en vez de nombres (EST-001, DOC-001).
+- La memoria de cada estudiante está separada por su código. Las tablas tienen RLS sin políticas públicas; n8n entra con la clave de servicio y la web solo lee mediante `mi_memoria()`, que toma el correo del token de sesión, nunca de un parámetro.
+- Las IAs reciben tokens OAuth que guardan y renuevan por su cuenta; ningún token queda a la vista del estudiante.
+- **Atención:** en esta demo los vaults viven en un repositorio público, así que las notas son visibles en GitHub. En una implementación real, cada vault iría en un repositorio privado.
 - Para menores de edad: sin datos personales identificables, consentimiento del representante y opción de borrar toda la memoria.
 
-## 8. Equipo
+## 8. Limitaciones conocidas y próximos pasos
+
+- MCP no lee el chat completo: solo recibe lo que la IA decide enviar a las herramientas.
+- De los archivos se guarda el texto que la IA extrae, no el archivo original: MCP no transporta archivos binarios.
+- Hay 10 vaults; desde la cuenta 11 las notas se guardan en Supabase y se ven en la web, pero no en Obsidian.
+- Los conectores personalizados dependen del plan de cada IA (en ChatGPT, modo desarrollador).
+
+**Próximos pasos:**
+- Formulario para que el docente suba el sílabo y las diapositivas originales.
+- Adaptador para OneDrive institucional (hallazgo 2).
+- Vaults privados por estudiante.
+
+## 9. Equipo
 
 | Integrante | GitHub | Rol |
 |---|---|---|

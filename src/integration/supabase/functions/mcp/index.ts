@@ -1,8 +1,12 @@
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const N8N_URL = Deno.env.get("N8N_MCP_URL") ?? "https://drosherjc.app.n8n.cloud/webhook/openmind-mcp";
-const RECURSO = `${SUPABASE_URL}/functions/v1/mcp`;
-const METADATA = `${RECURSO}/.well-known/oauth-protected-resource`;
+const WEB_URL = Deno.env.get("OPENMIND_WEB_URL") ?? "https://openmind-epn.vercel.app";
+
+const direcciones = (viaWeb: boolean) =>
+  viaWeb
+    ? { recurso: `${WEB_URL}/mcp`, metadata: `${WEB_URL}/.well-known/oauth-protected-resource/mcp` }
+    : { recurso: `${SUPABASE_URL}/functions/v1/mcp`, metadata: `${SUPABASE_URL}/functions/v1/mcp/.well-known/oauth-protected-resource` };
 const VERSIONES = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 const INSTRUCCIONES =
@@ -91,9 +95,9 @@ const CORS = {
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json", ...extra } });
 
-const noAutorizado = () =>
+const noAutorizado = (metadata: string) =>
   json({ error: "unauthorized", error_description: "Inicia sesion en OpenMind." }, 401, {
-    "WWW-Authenticate": `Bearer resource_metadata="${METADATA}"`,
+    "WWW-Authenticate": `Bearer resource_metadata="${metadata}"`,
   });
 
 async function emailDeSesion(auth: string | null): Promise<string | null> {
@@ -148,12 +152,13 @@ async function atender(p: Pedido, auth: string) {
 }
 
 Deno.serve(async (req) => {
-  const { pathname } = new URL(req.url);
+  const url = new URL(req.url);
+  const { recurso, metadata } = direcciones(url.searchParams.get("via") === "web");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
-  if (pathname.endsWith("/.well-known/oauth-protected-resource")) {
+  if (url.pathname.endsWith("/.well-known/oauth-protected-resource")) {
     return json({
-      resource: RECURSO,
+      resource: recurso,
       authorization_servers: [`${SUPABASE_URL}/auth/v1`],
       scopes_supported: ["email"],
       bearer_methods_supported: ["header"],
@@ -161,10 +166,10 @@ Deno.serve(async (req) => {
     });
   }
 
-  if (req.method !== "POST") return json({ error: "Usa POST (MCP Streamable HTTP)." }, 405, { Allow: "POST" });
-
   const auth = req.headers.get("Authorization");
-  if (!(await emailDeSesion(auth))) return noAutorizado();
+  if (!(await emailDeSesion(auth))) return noAutorizado(metadata);
+
+  if (req.method !== "POST") return json({ error: "Usa POST (MCP Streamable HTTP)." }, 405, { Allow: "POST" });
 
   let cuerpo: Pedido | Pedido[];
   try {

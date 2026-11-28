@@ -2,7 +2,7 @@ import type { ConnectClient } from '@domain/entities/ConnectClient'
 import type { IntegrationGuide } from '@domain/entities/IntegrationGuide'
 import type { ProjectInfo } from '@domain/entities/ProjectInfo'
 
-const mcpUrl = 'https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp'
+const mcpUrl = 'https://openmind-epn.vercel.app/mcp'
 
 export const projectInfo: ProjectInfo = {
   name: 'OpenMind',
@@ -20,14 +20,14 @@ export const projectInfo: ProjectInfo = {
   limitations: [
     { title: 'La IA guarda lo que envía', description: 'MCP no lee todo el chat: tu IA decide qué es importante y lo guarda con las herramientas de OpenMind, sin que tengas que pedirlo.' },
     { title: 'De tus archivos se guarda el texto', description: 'La IA lee el PDF o la imagen y envía su contenido. OpenMind guarda ese texto y sus notas, no el archivo original.' },
-    { title: 'ChatGPT necesita un plan compatible', description: 'Los conectores personalizados dependen del plan y de los permisos de tu espacio de trabajo. Claude y Gemini CLI tienen sus propios requisitos.' },
+    { title: 'Los conectores dependen de cada IA', description: 'Agregar un servidor MCP propio depende del plan y de los permisos de cada IA (en ChatGPT, el modo desarrollador). OpenMind funciona igual en todas.' },
   ],
 }
 
 export const integrationGuides: readonly IntegrationGuide[] = [
   {
     title: 'Conecta tu IA',
-    description: 'Una sola URL para Claude, ChatGPT, Gemini CLI y cualquier cliente compatible con MCP.',
+    description: 'Una sola URL para ChatGPT, Gemini, Claude, Grok y cualquier cliente compatible con MCP.',
     steps: [
       'Copia la URL de OpenMind y agrégala como conector o servidor MCP en tu IA.',
       'Inicia sesión con tu correo o con Google y pulsa Permitir. Tu cuenta se crea sola.',
@@ -83,9 +83,30 @@ export const connectClients: readonly ConnectClient[] = [
   },
   {
     id: 'gemini',
-    name: 'Gemini CLI y otros',
+    name: 'Gemini',
     steps: [
-      'Agrega OpenMind a la configuración MCP de tu cliente (Gemini CLI, Cursor, VS Code) como servidor HTTP.',
+      'En Gemini, abre la opción para conectar un servidor de MCP (aplicaciones conectadas personalizadas).',
+      'En «URL del servidor de MCP» pega la URL de OpenMind y pulsa Siguiente.',
+      'Se abre OpenMind: inicia sesión con tu correo o Google y pulsa Permitir.',
+      'En un chat, pide a Gemini que liste tus temas para comprobar la conexión.',
+    ],
+    note: { text: 'Gemini avisa que es una aplicación personalizada que Google no revisó: es normal en servidores MCP propios.' },
+  },
+  {
+    id: 'grok',
+    name: 'Grok',
+    steps: [
+      'En Grok abre Configuración y entra a Connect Apps.',
+      'Elige «Agregar servidor MCP»: nombre OpenMind, pega la URL y deja los encabezados vacíos.',
+      'Pulsa «Agregar MCP»: se abre OpenMind. Inicia sesión con tu correo o Google y pulsa Permitir.',
+      'En un chat, pide a Grok que use tu memoria de OpenMind.',
+    ],
+  },
+  {
+    id: 'otros',
+    name: 'Otros clientes',
+    steps: [
+      'Agrega OpenMind a la configuración MCP de tu cliente (Gemini CLI, Cursor, VS Code) como servidor HTTP remoto.',
       'Al primer uso se abre OpenMind en el navegador: inicia sesión y pulsa Permitir.',
       'Pide a la IA que liste tus temas para comprobar la conexión.',
     ],

@@ -1,7 +1,7 @@
 ---
 materia: POO
 tipo: concepto
-fuente: Chat gratuito n8n
+fuente: otra
 unidad: 2
 ---
 # Interfaces
