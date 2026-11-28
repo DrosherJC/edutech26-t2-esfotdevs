@@ -1,63 +1,93 @@
-import type { ChatGptGuideStep, IntegrationGuide, ProjectInfo } from '../domain/project'
+import type { ConnectClient, IntegrationGuide, ProjectInfo } from '../domain/project'
+
+const mcpUrl = 'https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp'
 
 export const projectInfo: ProjectInfo = {
   name: 'OpenMind',
   principle: 'La memoria es del estudiante, no de la IA.',
-  description: 'OpenMind es una memoria compartida para estudiantes: conserva tus ideas fuera del historial de una sola IA para que puedas consultarlas con otras herramientas compatibles.',
+  description: 'OpenMind es una memoria compartida para estudiantes: lo que aprendes con una IA queda guardado y cualquier otra IA compatible puede retomarlo, al nivel de tu curso.',
+  mcpUrl,
+  repoUrl: 'https://github.com/brsm2005/edutech26-t2-esfotdevs',
   tools: [
-    { name: 'guardar_nota', description: 'Guarda conceptos, dudas resueltas y fechas importantes.' },
-    { name: 'buscar_memoria', description: 'Encuentra lo que aprendiste por significado.' },
-    { name: 'listar_temas', description: 'Consulta las materias y los temas que has guardado.' },
+    { name: 'guardar_nota', description: 'Guarda solo lo importante: conceptos, dudas resueltas, ejercicios y fechas.' },
+    { name: 'buscar_memoria', description: 'Encuentra por significado lo que ya aprendiste, aunque fuera con otra IA.' },
+    { name: 'listar_temas', description: 'Muestra tus materias y cuántas notas tienes en cada una.' },
+    { name: 'ingerir_archivo', description: 'Convierte el sílabo, las diapositivas o una foto de la pizarra en notas enlazadas.' },
   ],
-  providers: ['Gateway credits n8n', 'Gemini', 'Groq', 'OpenRouter (free)'],
+  providers: ['OpenAI gpt-5-mini (Gateway n8n)', 'Gemini (respaldo)'],
   limitations: [
-    { title: 'Tú decides qué guardar', description: 'MCP no lee todo el chat automáticamente. La información se guarda mediante sus herramientas.' },
-    { title: 'La rotación es para el chat propio', description: 'Los modelos gratuitos rotan en nuestro chat, no dentro de ChatGPT u otras aplicaciones de IA.' },
-    { title: 'ChatGPT necesita un plan compatible', description: 'Plus o superior no garantiza acceso completo a MCP: la disponibilidad depende del plan y de los permisos del espacio de trabajo.' },
+    { title: 'La IA guarda lo que envía', description: 'MCP no lee todo el chat: tu IA decide qué es importante y lo guarda con las herramientas de OpenMind, sin que tengas que pedirlo.' },
+    { title: 'De tus archivos se guarda el texto', description: 'La IA lee el PDF o la imagen y envía su contenido. OpenMind guarda ese texto y sus notas, no el archivo original.' },
+    { title: 'ChatGPT necesita un plan compatible', description: 'Los conectores personalizados dependen del plan y de los permisos de tu espacio de trabajo. Claude y Gemini CLI tienen sus propios requisitos.' },
   ],
 }
 
 export const integrationGuides: readonly IntegrationGuide[] = [
   {
     title: 'Conecta tu IA',
-    description: 'Usa la misma memoria con clientes compatibles, como Claude, Gemini o Gemini CLI, según su soporte de MCP.',
+    description: 'Una sola URL para Claude, ChatGPT, Gemini CLI y cualquier cliente compatible con MCP.',
     steps: [
-      'Obtén la URL del servidor MCP de tu despliegue de OpenMind.',
-      'En tu cliente, configura un servidor MCP con esa URL y completa la conexión según sus instrucciones.',
-      'Pide a la IA que guarde una nota o busque en tu memoria y comprueba que las herramientas estén disponibles.',
+      'Copia la URL de OpenMind y agrégala como conector o servidor MCP en tu IA.',
+      'Inicia sesión con tu correo o con Google y pulsa Permitir. Tu cuenta se crea sola.',
+      'Estudia como siempre: la IA consulta tu memoria antes de explicar y guarda lo importante.',
     ],
   },
   {
-    title: 'Usa el chat propio',
-    description: 'Una alternativa para estudiar sin depender de un plan de pago de una IA.',
+    title: 'Comparte el material del curso',
+    description: 'El sílabo y las diapositivas mantienen las respuestas al nivel de tu materia.',
     steps: [
-      'Abre la URL del chat de tu despliegue y escribe tu pregunta.',
-      'El chat busca contexto relevante en tu memoria antes de responder y guarda lo importante de la conversación.',
-      'Si se agota una cuota, el chat rota entre los proveedores gratuitos en el orden indicado abajo.',
+      'Adjunta el sílabo, un PDF o una foto de la pizarra en el chat de tu IA.',
+      'La IA lo envía a OpenMind, que lo guarda y lo divide en notas con sus fechas y conceptos.',
+      'Desde otra IA, pregunta por esa materia y partirá del mismo material.',
     ],
   },
   {
     title: 'Organiza en Obsidian',
-    description: 'Explora tus notas Markdown y las relaciones entre ellas.',
+    description: 'Explora tus notas Markdown y las relaciones entre ellas como un grafo.',
     steps: [
-      'Clona el repositorio que contiene el vault de notas y abre esa carpeta como vault en Obsidian.',
-      'Usa enlaces [[concepto]] en tus notas para relacionar ideas.',
-      'Abre la vista de grafo para recorrer esas conexiones; Obsidian Git puede ayudarte a sincronizar el vault.',
-    ],
-  },
-  {
-    title: 'Añade el contexto de tu curso',
-    description: 'El material del docente ayuda a mantener las respuestas alineadas con la materia.',
-    steps: [
-      'Carga el sílabo y las diapositivas en el formulario de tu despliegue.',
-      'Márcalos como contexto del curso para priorizar el nivel y el orden de los temas al responder.',
+      'Clona el repositorio del vault y abre esa carpeta como vault en Obsidian.',
+      'Cada nota enlaza sus conceptos con [[enlaces]] y con el sílabo de su materia.',
+      'Abre la vista de grafo para recorrer esas conexiones; Obsidian Git mantiene el vault sincronizado.',
     ],
   },
 ]
 
-export const chatGptGuideSteps: readonly ChatGptGuideStep[] = [
-  { title: 'Copia la URL del servidor MCP', description: 'Obtén la URL HTTPS pública del servidor de tu despliegue. El proyecto aún no proporciona una URL pública de demostración.' },
-  { title: 'Configura la conexión en ChatGPT', description: 'En ChatGPT web, abre Plugins, selecciona «+» y «Add custom MCP server». Añade la URL, configura la autenticación si corresponde y revisa las herramientas detectadas. Necesitas un plan y permisos compatibles.' },
-  { title: 'Pide usar tu memoria', description: 'En una conversación nueva, selecciona el plugin y pide explícitamente guardar una nota con guardar_nota, buscar con buscar_memoria o listar temas con listar_temas. Confirma la acción si ChatGPT lo solicita.' },
-  { title: 'Continúa en otras herramientas', description: 'Conecta otra IA compatible al mismo servidor para consultar la memoria, o abre el vault de notas sincronizado en Obsidian para explorar sus enlaces.' },
+export const connectClients: readonly ConnectClient[] = [
+  {
+    id: 'claude',
+    name: 'Claude',
+    steps: [
+      'En claude.ai abre Configuración y luego Conectores.',
+      'Elige «Agregar conector personalizado», llámalo OpenMind y pega la URL.',
+      'Pulsa Conectar: se abre OpenMind. Inicia sesión con tu correo o Google y pulsa Permitir.',
+      'En un chat, activa OpenMind en el menú de herramientas y pregúntale qué tienes guardado.',
+    ],
+    note: { text: 'Los conectores personalizados dependen de tu plan de Claude.' },
+  },
+  {
+    id: 'chatgpt',
+    name: 'ChatGPT',
+    steps: [
+      'En Configuración, entra a Aplicaciones y conectores y activa el modo desarrollador en Configuración avanzada.',
+      'Crea un conector llamado OpenMind, pega la URL y elige autenticación OAuth.',
+      'Se abre OpenMind: inicia sesión con tu correo o Google y pulsa Permitir.',
+      'En un chat nuevo, elige OpenMind en el menú «+» y pide que use tu memoria.',
+    ],
+    note: {
+      text: 'Requiere un plan compatible; la disponibilidad también depende de los permisos de tu espacio de trabajo.',
+      href: 'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt',
+      linkLabel: 'Requisitos de OpenAI',
+    },
+  },
+  {
+    id: 'gemini',
+    name: 'Gemini CLI y otros',
+    steps: [
+      'Agrega OpenMind a la configuración MCP de tu cliente (Gemini CLI, Cursor, VS Code) como servidor HTTP.',
+      'Al primer uso se abre OpenMind en el navegador: inicia sesión y pulsa Permitir.',
+      'Pide a la IA que liste tus temas para comprobar la conexión.',
+    ],
+    snippet: `{\n  "mcpServers": {\n    "openmind": { "httpUrl": "${mcpUrl}" }\n  }\n}`,
+    note: { text: 'En Gemini CLI va en ~/.gemini/settings.json; luego ejecuta /mcp auth openmind.' },
+  },
 ]

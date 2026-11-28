@@ -64,7 +64,8 @@ begin
   if coalesce(new.metadata->>'ruta_vault', '') <> '' then
     delete from notas
     where estudiante = new.estudiante
-      and metadata->>'ruta_vault' = new.metadata->>'ruta_vault';
+      and metadata->>'ruta_vault' = new.metadata->>'ruta_vault'
+      and creado_en < now();
   end if;
   return new;
 end;
@@ -186,6 +187,47 @@ $$;
 revoke execute on function borrar_nota(text, text), crear_token(text), validar_token(text), estudiante_de_email(text) from public, anon, authenticated;
 grant execute on function borrar_nota(text, text), crear_token(text), validar_token(text), estudiante_de_email(text) to service_role;
 
+create table vaults (
+  id smallint primary key,
+  carpeta text not null unique,
+  estudiante text unique references usuarios (estudiante) on delete set null,
+  asignado_en timestamptz
+);
+
+insert into vaults (id, carpeta)
+select n, 'vault-' || lpad(n::text, 2, '0') from generate_series(1, 10) n;
+
+create or replace function asignar_vault()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  update vaults
+  set estudiante = new.estudiante, asignado_en = now()
+  where id = (
+    select id from vaults where estudiante is null
+    order by id limit 1 for update skip locked
+  );
+  return new;
+end;
+$$;
+
+create trigger usuarios_asignar_vault
+after insert on usuarios
+for each row execute function asignar_vault();
+
+create or replace function vault_de_estudiante(p_estudiante text)
+returns text
+language sql stable
+set search_path = public
+as $$
+  select carpeta from vaults where estudiante = p_estudiante;
+$$;
+
+revoke execute on function asignar_vault(), vault_de_estudiante(text) from public, anon, authenticated;
+grant execute on function vault_de_estudiante(text) to service_role;
+
 revoke execute on function buscar_notas(vector, int, jsonb) from public, anon, authenticated;
 revoke execute on function listar_temas(text) from public, anon, authenticated;
 revoke execute on function asignar_estudiante() from public, anon, authenticated;
@@ -196,6 +238,7 @@ alter table archivos enable row level security;
 alter table uso_modelos enable row level security;
 alter table tokens enable row level security;
 alter table usuarios enable row level security;
+alter table vaults enable row level security;
 
 insert into storage.buckets (id, name, public)
 values ('material', 'material', false)

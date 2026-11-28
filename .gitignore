@@ -30,3 +30,6 @@ Thumbs.db
 vault/.obsidian/workspace.json
 vault/.obsidian/workspace-mobile.json
 vault/.obsidian/plugins/*/main.js
+vaults/*/.obsidian/workspace.json
+vaults/*/.obsidian/workspace-mobile.json
+vaults/*/.obsidian/plugins/*/main.js

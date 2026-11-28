@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import type { ChatGptGuideStep, IntegrationGuide, ProjectInfo } from '../domain/project'
+import type { ConnectClient, IntegrationGuide, ProjectInfo } from '../domain/project'
 import AudienceLoop from './components/AudienceLoop'
-import ChatGptSection from './components/ChatGptSection'
+import ConnectSection from './components/ConnectSection'
+import CopyField from './components/CopyField'
 import DotGrid from './components/DotGrid'
 import GlowCard from './components/GlowCard'
 import CursorGrid from './components/CursorGrid'
@@ -13,14 +14,14 @@ import PillTabs from './components/PillTabs'
 interface HomePageProps {
   project: ProjectInfo
   guides: readonly IntegrationGuide[]
-  chatGptSteps: readonly ChatGptGuideStep[]
+  clients: readonly ConnectClient[]
 }
 
 const tabs = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'como-funciona', label: 'Qué hacemos' },
+  { id: 'conectar', label: 'Conectar' },
   { id: 'integraciones', label: 'Guía de integración' },
-  { id: 'chatgpt', label: 'Conectar ChatGPT' },
   { id: 'limitaciones', label: 'Limitaciones' },
 ] as const
 
@@ -31,7 +32,7 @@ function tabFromHash(): TabId {
   return tabs.find((tab) => tab.id === hash)?.id ?? 'inicio'
 }
 
-export default function HomePage({ project, guides, chatGptSteps }: HomePageProps) {
+export default function HomePage({ project, guides, clients }: HomePageProps) {
   const [activeTab, setActiveTab] = useState<TabId>(tabFromHash)
 
   useEffect(() => {
@@ -82,7 +83,10 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
             <span className="brand-mark" aria-hidden="true"><span /></span>
             <span>Open<span className="brand-light">Mind</span><span className="brand-dot">.</span></span>
           </a>
-          <PillTabs tabs={tabs} activeTab={activeTab} onSelect={selectTab} onKeyDown={handleTabKeyDown} />
+          <div className="header-actions">
+            <PillTabs tabs={tabs} activeTab={activeTab} onSelect={selectTab} onKeyDown={handleTabKeyDown} />
+            <button type="button" className="button button-primary header-cta" onClick={() => selectTab('conectar')}>Conectar mi IA</button>
+          </div>
         </div>
       </header>
 
@@ -95,9 +99,10 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
               <h1>Tu conocimiento <em>te acompaña.</em></h1>
             <GlowCard className="hero-card">
               <p className="hero-description">{project.description}</p>
+              <CopyField value={project.mcpUrl} label="Tu URL de OpenMind" compact />
               <div className="hero-actions">
-                <button type="button" className="button button-primary" onClick={() => selectTab('como-funciona')}>Descubre cómo funciona <span aria-hidden="true">↗</span></button>
-                <button type="button" className="text-link" onClick={() => selectTab('integraciones')}>Explorar integraciones <span aria-hidden="true">→</span></button>
+                <button type="button" className="button button-primary" onClick={() => selectTab('conectar')}>Conectar mi IA <span aria-hidden="true">→</span></button>
+                <button type="button" className="text-link" onClick={() => selectTab('como-funciona')}>Cómo funciona <span aria-hidden="true">→</span></button>
               </div>
               <p className="hero-principle">{project.principle}</p>
             </GlowCard>
@@ -137,12 +142,12 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
         </section>
         </div>
 
-        <div role="tabpanel" id="panel-integraciones" aria-labelledby="tab-integraciones" tabIndex={0} hidden={activeTab !== 'integraciones'}>
-        <IntegrationSection guides={guides} providers={project.providers} />
+        <div role="tabpanel" id="panel-conectar" aria-labelledby="tab-conectar" tabIndex={0} hidden={activeTab !== 'conectar'}>
+        <ConnectSection mcpUrl={project.mcpUrl} clients={clients} />
         </div>
 
-        <div role="tabpanel" id="panel-chatgpt" aria-labelledby="tab-chatgpt" tabIndex={0} hidden={activeTab !== 'chatgpt'}>
-        <ChatGptSection steps={chatGptSteps} />
+        <div role="tabpanel" id="panel-integraciones" aria-labelledby="tab-integraciones" tabIndex={0} hidden={activeTab !== 'integraciones'}>
+        <IntegrationSection guides={guides} providers={project.providers} />
         </div>
 
         <div role="tabpanel" id="panel-limitaciones" aria-labelledby="tab-limitaciones" tabIndex={0} hidden={activeTab !== 'limitaciones'}>
@@ -160,10 +165,42 @@ export default function HomePage({ project, guides, chatGptSteps }: HomePageProp
         </section>
         </div>
       </main>
-      <footer className="shell footer">
-        <a className="brand" href="#inicio" onClick={(event) => { event.preventDefault(); selectTab('inicio') }}>Open<span className="brand-light">Mind</span><span className="brand-dot">.</span></a>
-        <p>{project.principle}</p>
-        <a href="#inicio" onClick={(event) => { event.preventDefault(); selectTab('inicio') }}>Volver al inicio ↑</a>
+      <footer className="footer">
+        <div className="shell footer-grid">
+          <div className="footer-brand">
+            <a className="brand" href="#inicio" onClick={(event) => { event.preventDefault(); selectTab('inicio') }}>
+              <span className="brand-mark" aria-hidden="true"><span /></span>
+              <span>Open<span className="brand-light">Mind</span><span className="brand-dot">.</span></span>
+            </a>
+            <p>{project.principle}</p>
+          </div>
+          <nav className="footer-col" aria-label="Secciones">
+            <h2>Explorar</h2>
+            <ul>
+              {tabs.map((tab) => (
+                <li key={tab.id}>
+                  <a href={`#${tab.id}`} onClick={(event) => { event.preventDefault(); selectTab(tab.id) }}>{tab.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="footer-col">
+            <h2>Proyecto</h2>
+            <ul>
+              <li><a href={project.repoUrl} target="_blank" rel="noreferrer">Código en GitHub <span aria-hidden="true">↗</span></a></li>
+              <li>Hackathon EduTech Eight Academy by n8n</li>
+              <li>Equipo ESFOTDEVS · EPN</li>
+            </ul>
+          </div>
+          <div className="footer-col footer-connect">
+            <h2>Conectar</h2>
+            <CopyField value={project.mcpUrl} label="URL del servidor MCP" compact />
+          </div>
+        </div>
+        <div className="shell footer-bottom">
+          <p>© 2026 OpenMind · Solo datos sintéticos en esta demo.</p>
+          <a href="#inicio" onClick={(event) => { event.preventDefault(); selectTab('inicio') }}>Volver al inicio <span aria-hidden="true">↑</span></a>
+        </div>
       </footer>
     </>
   )
