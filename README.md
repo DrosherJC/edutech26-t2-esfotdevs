@@ -209,7 +209,14 @@ Configuración (una sola vez):
 3. **Supabase > Authentication > OAuth Server:** activarlo, Authorization Path = `/oauth/consent/` y permitir el registro dinámico de clientes.
 4. **Supabase > Authentication > Providers:** Email viene activo; para Google, crear un cliente OAuth en Google Cloud con redirect `https://sxiooanldoifxvdjddsy.supabase.co/auth/v1/callback`.
 
-**Demo desplegada:** _[URL del chat de n8n]_
+### Vaults de Obsidian (uno por estudiante)
+
+- `vaults/vault-01` a `vault-10`: diez vaults de Obsidian listos, con Obsidian Git configurado.
+- Cada cuenta nueva recibe sola el siguiente vault libre (tabla `vaults` en Supabase).
+- Cada nota guardada se escribe en Supabase y en el vault de su dueño (adaptador `vault` de n8n, commit `docs(vault-XX): …` en `main`). Si la materia es nueva, se crea su sílabo enlazado al `indice`.
+- Para verlo: clonar el repo, abrir `vaults/vault-XX` como vault en Obsidian e instalar el plugin Obsidian Git; baja las notas nuevas cada minuto.
+
+**Demo desplegada:** [openmind-epn.vercel.app](https://openmind-epn.vercel.app) · MCP: `https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp`
 
 ## 7. Datos y privacidad
 
