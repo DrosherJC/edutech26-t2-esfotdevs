@@ -10,7 +10,7 @@ Un contador suma 1 en cada vuelta; un acumulador suma un valor variable. Se inic
 
 ## Conceptos relacionados
 - [[estructuras-repetitivas|Estructuras repetitivas]]
-- [[arreglos-y-matrices|Arreglos]]
-- [[suma-acumulada|Suma acumulada]]
 - [[variable|Variable]]
+- [[inicializacion|Inicialización]]
+- [[ciclo-infinito|Ciclo infinito]]
 - [[silabo-programacion-basica|Programación Básica]]
