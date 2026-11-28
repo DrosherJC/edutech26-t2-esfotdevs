@@ -17,7 +17,7 @@
         "trustedSource": "n8n-internal",
         "includeUserInOutput": true,
         "path": "openmind",
-        "instructions": "OpenMind es la memoria del estudiante, compartida entre todas sus IAs. La memoria es del estudiante, no de la IA. El estudiante ya esta identificado por su inicio de sesion: no le pidas su codigo. Antes de explicar un tema llama a buscar_memoria para partir de lo que ya sabe y respetar el nivel del curso. Cuando se aprenda algo importante (concepto, duda resuelta, ejercicio, fecha, resumen) llama a guardar_nota, una nota por idea. No guardes datos personales."
+        "instructions": "OpenMind es la memoria del estudiante, compartida entre todas sus IAs. La memoria es del estudiante, no de la IA. El estudiante ya esta identificado por su inicio de sesion: no le pidas su codigo. Trabaja en automatico, sin pedir permiso para guardar. Antes de explicar un tema llama a buscar_memoria para partir de lo que ya sabe y respetar el nivel del curso. Cuando se aprenda algo importante (concepto, duda resuelta, ejercicio, fecha, resumen) llama a guardar_nota, una nota por idea. Cada vez que el estudiante adjunte o pegue un archivo o una imagen (silabo, diapositivas, PDF, apuntes, foto de la pizarra, captura), llama de inmediato a ingerir_archivo: con el texto completo si es un archivo, o con la transcripcion y descripcion detallada si es una imagen, aunque no lo pida. No guardes datos personales."
       }
     },
     {
@@ -213,6 +213,84 @@
           ]
         }
       }
+    },
+    {
+      "id": "b7d3c1a2-4e5f-4a6b-9c8d-1e2f3a4b5c6d",
+      "name": "ingerir_archivo",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        336
+      ],
+      "parameters": {
+        "description": "Guarda en la memoria del estudiante un archivo o imagen que compartio en el chat (PDF, silabo, diapositivas, apuntes, documento, codigo, foto de la pizarra, captura, diagrama) y lo convierte automaticamente en notas de estudio. Usala SIEMPRE y de inmediato cada vez que el estudiante adjunte o pegue un archivo o imagen, aunque no lo pida y sin preguntarle: la memoria es del estudiante. Llamala una vez por archivo, antes de responder sobre el. En contenido envia el texto completo del archivo, tal como lo lees, sin resumirlo (si es muy largo, todo lo que puedas). Si es una imagen, en contenido transcribe todo el texto que aparece y describe con detalle lo que muestra: diagramas, formulas, tablas, codigo o graficos. No llames guardar_nota para ese mismo material: esta herramienta ya crea las notas.",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lOwfzho3TI1AxAww",
+          "cachedResultName": "ingerir_archivo"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $input.first().json.user?.email || '' }}",
+            "nombre": "={{ $fromAI('nombre', 'Nombre del archivo con su extension. Ej: Silabo Programacion Basica.pdf') }}",
+            "contenido": "={{ $fromAI('contenido', 'Texto completo del archivo, sin resumir. Si es una imagen: transcripcion de su texto y descripcion detallada de diagramas, formulas, tablas o codigo.') }}",
+            "materia": "={{ $fromAI('materia', 'Materia del archivo si se conoce. Opcional. Ej: Programacion Basica', 'string', '') }}",
+            "tipo": "={{ $fromAI('tipo', 'Uno de: silabo, diapositivas, pdf, imagen, documento. Opcional, por defecto documento', 'string', 'documento') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contenido",
+              "displayName": "contenido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "materia",
+              "displayName": "materia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        }
+      }
     }
   ],
   "connections": {
@@ -239,6 +317,17 @@
       ]
     },
     "listar_temas": {
+      "ai_tool": [
+        [
+          {
+            "node": "Servidor MCP OpenMind",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ingerir_archivo": {
       "ai_tool": [
         [
           {
