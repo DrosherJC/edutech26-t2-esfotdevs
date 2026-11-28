@@ -54,7 +54,7 @@ export default function BrainModel({ className = '', speed = 0.25 }: BrainModelP
   return (
     <div
       className={className}
-      style={{ width: '100%', height: '100vh', background: 'transparent' }}
+      style={{ width: '100%', height: 'clamp(460px, 70vh, 660px)', background: 'transparent' }}
     >
       <Canvas
         camera={{ position: [0, 0, 5.2], fov: 42 }}
