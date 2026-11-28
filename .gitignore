@@ -25,3 +25,8 @@ Thumbs.db
 !.vscode/settings.json
 .idea/
 .env
+
+# Obsidian: estado local y plugins instalados por cada usuario
+vault/.obsidian/workspace.json
+vault/.obsidian/workspace-mobile.json
+vault/.obsidian/plugins/*/main.js
