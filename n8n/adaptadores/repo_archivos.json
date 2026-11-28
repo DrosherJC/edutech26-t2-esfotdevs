@@ -1,0 +1,191 @@
+{
+  "name": "repo_archivos",
+  "nodes": [
+    {
+      "id": "1cb1b51d-8072-4518-847b-526750650f13",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "estudiante",
+              "type": "string"
+            },
+            {
+              "name": "nombre",
+              "type": "string"
+            },
+            {
+              "name": "materia",
+              "type": "string"
+            },
+            {
+              "name": "tipo",
+              "type": "string"
+            },
+            {
+              "name": "ruta_storage",
+              "type": "string"
+            },
+            {
+              "name": "contenido",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f28c5ada-53fb-4061-a217-6a1d7ae0a55a",
+      "name": "Subir a Storage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://sxiooanldoifxvdjddsy.supabase.co/storage/v1/object/material/{{ $json.ruta_storage }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-upsert",
+              "value": "true"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/markdown; charset=utf-8",
+        "body": "={{ $json.contenido }}",
+        "options": {}
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "rbD8dM4QaVi6JPkL",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "31ce2ef1-22fb-486e-af0f-3e96878bc496",
+      "name": "Registrar en archivos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://sxiooanldoifxvdjddsy.supabase.co/rest/v1/archivos?on_conflict=estudiante,ruta_storage",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ estudiante: $('Entrada').item.json.estudiante, nombre: $('Entrada').item.json.nombre, materia: $('Entrada').item.json.materia, tipo: $('Entrada').item.json.tipo, ruta_storage: $('Entrada').item.json.ruta_storage }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "rbD8dM4QaVi6JPkL",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "ef38f902-98f0-4899-a525-7af56b0471df",
+      "name": "Respuesta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ok",
+              "name": "ok",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "id",
+              "name": "archivo_id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "ruta",
+              "name": "ruta_storage",
+              "value": "={{ $('Entrada').item.json.ruta_storage }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Subir a Storage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir a Storage": {
+      "main": [
+        [
+          {
+            "node": "Registrar en archivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar en archivos": {
+      "main": [
+        [
+          {
+            "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
