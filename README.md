@@ -67,7 +67,7 @@ OpenMind es un **servidor MCP**: cualquier IA compatible con MCP (ChatGPT, Gemin
 | `ingerir_archivo` | Convierte un sílabo, unas diapositivas, un PDF o una foto de la pizarra en notas con sus fechas y conceptos |
 
 - **Automático:** las instrucciones del servidor le piden a la IA consultar la memoria antes de explicar y guardar lo importante sin pedir permiso.
-- **Archivos, a pedido:** al adjuntar un sílabo, PDF o imagen, el estudiante escribe *«Guarda este archivo en OpenMind»* y la IA llama a `ingerir_archivo`. El servidor también se lo recuerda en cada respuesta, pero algunas IAs (Gemini) no lo envían si no se les pide.
+- **Archivos, a pedido:** al adjuntar un sílabo, PDF o imagen, el estudiante escribe *«Guarda este archivo en OpenMind»* y la IA llama a `ingerir_archivo`. El servidor también se lo recuerda en cada respuesta, pero algunas IAs no lo envían si no se les pide. En Gemini, además, hay que configurar el permiso de OpenMind manualmente en «Permitir siempre».
 - **Al nivel del curso:** el sílabo y el material del docente quedan en la memoria, así la IA parte de la progresión real de la materia (hallazgos 3 y 5).
 - **Cuenta propia, sin fricción:** al conectar, la IA abre la página de OpenMind; el estudiante entra con Google o con un enlace a su correo y pulsa **Permitir** (OAuth 2.1 de Supabase). Su código `EST-xxx` se crea solo. Nadie necesita cuenta de n8n.
 - **Un grafo que crece solo:** cada estudiante tiene su vault de Obsidian. Cada concepto se enlaza a la nota que ya existe; si aún no hay nota, se crea una **por estudiar**, así el grafo muestra lo que sabe y lo que le falta.
@@ -220,7 +220,7 @@ vaults/vault-01..10/       un vault de Obsidian por estudiante, donde n8n escrib
 
 - MCP no lee el chat completo: solo recibe lo que la IA decide enviar a las herramientas.
 - De los archivos se guarda el texto que la IA extrae, no el archivo original: MCP no transporta archivos binarios.
-- El servidor no ve los archivos del chat: solo recibe lo que la IA decide enviar. Por eso hay que pedirle que guarde cada archivo; en las pruebas, Gemini no lo hizo por su cuenta aunque el servidor se lo indicara.
+- El servidor no ve los archivos del chat: solo recibe lo que la IA decide enviar. Por eso hay que pedirle que guarde cada archivo; en las pruebas, Gemini no lo hizo por su cuenta aunque el servidor se lo indicara, y solo envió archivos tras configurar su permiso en «Permitir siempre».
 - Hay 10 vaults; desde la cuenta 11 las notas se guardan en Supabase y se ven en la web, pero no en Obsidian.
 - Los conectores personalizados dependen del plan de cada IA (en ChatGPT, modo desarrollador).
 - El tiempo de uso es una estimación: se suma el tiempo entre llamadas a las herramientas (si pasan más de 15 minutos, cuenta 1 minuto).

@@ -19,7 +19,7 @@ export const projectInfo: ProjectInfo = {
   providers: ['OpenAI gpt-5-mini (Gateway n8n)', 'Gemini (respaldo)'],
   limitations: [
     { title: 'La IA guarda lo que envía', description: 'MCP no lee todo el chat: tu IA decide qué es importante y lo guarda con las herramientas de OpenMind, sin que tengas que pedirlo.' },
-    { title: 'Los archivos se guardan si lo pides', description: 'Al adjuntar un archivo o imagen, pídele a tu IA «Guarda este archivo en OpenMind». Algunas IAs, como Gemini, no lo envían por su cuenta. Se guarda su texto y sus notas, no el archivo original.' },
+    { title: 'Los archivos se guardan si lo pides', description: 'Al adjuntar un archivo o imagen, pídele a tu IA «Guarda este archivo en OpenMind». En Gemini, configura antes el permiso de OpenMind en «Permitir siempre». Se guarda su texto y sus notas, no el archivo original.' },
     { title: 'Los conectores dependen de cada IA', description: 'Agregar un servidor MCP propio depende del plan y de los permisos de cada IA (en ChatGPT, el modo desarrollador). OpenMind funciona igual en todas.' },
   ],
 }
@@ -88,6 +88,7 @@ export const connectClients: readonly ConnectClient[] = [
       'En Gemini, abre la opción para conectar un servidor de MCP (aplicaciones conectadas personalizadas).',
       'En «URL del servidor de MCP» pega la URL de OpenMind y pulsa Siguiente.',
       'Se abre OpenMind: inicia sesión con tu correo o Google y pulsa Permitir.',
+      'En los permisos de OpenMind en Gemini, configura el permiso manualmente y elige «Permitir siempre»: sin eso Gemini no envía tus archivos.',
       'En un chat, pide a Gemini que liste tus temas para comprobar la conexión.',
     ],
     note: { text: 'Gemini avisa que es una aplicación personalizada que Google no revisó: es normal en servidores MCP propios.' },
