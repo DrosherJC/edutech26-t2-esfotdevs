@@ -1,0 +1,27 @@
+{
+  "name": "memoria-abierta",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Memoria Abierta (OpenMind) - Capa de memoria abierta y compartida para estudiantes",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "lint:web": "npm --prefix src/web/OpenMind run lint",
+    "lint:all": "npm run lint && npm run lint:web",
+    "typecheck": "tsc --noEmit",
+    "typecheck:web": "npm --prefix src/web/OpenMind exec -- tsc -b --noEmit",
+    "typecheck:all": "npm run typecheck && npm run typecheck:web",
+    "dev:web": "npm --prefix src/web/OpenMind run dev",
+    "build:web": "npm --prefix src/web/OpenMind run build",
+    "check": "npm run lint:all && npm run typecheck:all"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.73.0"
+  }
+}
