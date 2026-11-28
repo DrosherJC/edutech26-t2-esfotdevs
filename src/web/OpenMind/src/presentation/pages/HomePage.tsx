@@ -6,6 +6,7 @@ import type { CalculateUsagePriceUseCase } from '@application/use-cases/Calculat
 import type { GetPaymentGatewayStatusUseCase } from '@application/use-cases/GetPaymentGatewayStatusUseCase'
 import type { ResolvePaymentReturnUseCase } from '@application/use-cases/ResolvePaymentReturnUseCase'
 import type { StartUsageCheckoutUseCase } from '@application/use-cases/StartUsageCheckoutUseCase'
+import type { GetUsageBalanceUseCase } from '@application/use-cases/GetUsageBalanceUseCase'
 import type { GetStudentMemoryUseCase } from '@application/use-cases/GetStudentMemoryUseCase'
 import type { StudentSessionUseCase } from '@application/use-cases/StudentSessionUseCase'
 import type { ConnectClient } from '@domain/entities/ConnectClient'
@@ -35,6 +36,7 @@ interface HomePageProps {
   startUsageCheckoutUseCase: StartUsageCheckoutUseCase
   getPaymentGatewayStatusUseCase: GetPaymentGatewayStatusUseCase
   resolvePaymentReturnUseCase: ResolvePaymentReturnUseCase
+  getUsageBalanceUseCase: GetUsageBalanceUseCase
 }
 
 const navTabs = [
@@ -75,6 +77,7 @@ export default function HomePage({
   startUsageCheckoutUseCase,
   getPaymentGatewayStatusUseCase,
   resolvePaymentReturnUseCase,
+  getUsageBalanceUseCase,
 }: HomePageProps) {
   const [activeTab, setActiveTab] = useState<TabId>(() => tabFromHash(resolvePaymentReturnUseCase.hasPendingReturn()))
 
@@ -221,6 +224,7 @@ export default function HomePage({
           studentSessionUseCase={studentSessionUseCase}
           buildKnowledgeGraphUseCase={buildKnowledgeGraphUseCase}
           buildContentTreeUseCase={buildContentTreeUseCase}
+          getUsageBalanceUseCase={getUsageBalanceUseCase}
         />
         </div>
 
@@ -237,6 +241,8 @@ export default function HomePage({
           startUsageCheckoutUseCase={startUsageCheckoutUseCase}
           getPaymentGatewayStatusUseCase={getPaymentGatewayStatusUseCase}
           resolvePaymentReturnUseCase={resolvePaymentReturnUseCase}
+          getUsageBalanceUseCase={getUsageBalanceUseCase}
+          studentSessionUseCase={studentSessionUseCase}
           onGoToMemories={() => selectTab('mis-memorias')}
         />
         </div>

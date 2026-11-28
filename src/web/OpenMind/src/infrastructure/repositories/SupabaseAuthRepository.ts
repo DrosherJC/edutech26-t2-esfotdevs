@@ -17,6 +17,11 @@ export class SupabaseAuthRepository implements AuthRepository {
     return data.session?.user.email ?? null
   }
 
+  async getAccessToken(): Promise<string | null> {
+    const { data } = await supabase.auth.getSession()
+    return data.session?.access_token ?? null
+  }
+
   onSessionChange(listener: (email: string | null) => void): () => void {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => listener(session?.user.email ?? null))
     return () => data.subscription.unsubscribe()

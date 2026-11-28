@@ -2,17 +2,20 @@ import { useCallback, useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { BuildContentTreeUseCase } from '@application/use-cases/BuildContentTreeUseCase'
 import type { BuildKnowledgeGraphUseCase } from '@application/use-cases/BuildKnowledgeGraphUseCase'
+import type { GetUsageBalanceUseCase } from '@application/use-cases/GetUsageBalanceUseCase'
 import type { GetStudentMemoryUseCase } from '@application/use-cases/GetStudentMemoryUseCase'
 import type { StudentSessionUseCase } from '@application/use-cases/StudentSessionUseCase'
 import type { StudentMemory } from '@domain/entities/StudentMemory'
 import GlowCard from '@presentation/components/GlowCard'
 import MemoryDashboard from '@presentation/components/memory/MemoryDashboard'
+import UsageBalanceCard from '@presentation/components/UsageBalanceCard'
 
 interface MyMemoriesSectionProps {
   getStudentMemoryUseCase: GetStudentMemoryUseCase
   studentSessionUseCase: StudentSessionUseCase
   buildKnowledgeGraphUseCase: BuildKnowledgeGraphUseCase
   buildContentTreeUseCase: BuildContentTreeUseCase
+  getUsageBalanceUseCase: GetUsageBalanceUseCase
 }
 
 type Estado =
@@ -28,6 +31,7 @@ export default function MyMemoriesSection({
   studentSessionUseCase,
   buildKnowledgeGraphUseCase,
   buildContentTreeUseCase,
+  getUsageBalanceUseCase,
 }: MyMemoriesSectionProps) {
   const inputId = useId()
   const [email, setEmail] = useState('')
@@ -100,6 +104,7 @@ export default function MyMemoriesSection({
         memory={estado.memoria}
         buildKnowledgeGraphUseCase={buildKnowledgeGraphUseCase}
         buildContentTreeUseCase={buildContentTreeUseCase}
+        usageBalance={<UsageBalanceCard getUsageBalanceUseCase={getUsageBalanceUseCase} studentSessionUseCase={studentSessionUseCase} compact />}
         onLogout={handleLogout}
       />
     )

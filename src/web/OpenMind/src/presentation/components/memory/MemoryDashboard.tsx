@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import type { BuildContentTreeUseCase } from '@application/use-cases/BuildContentTreeUseCase'
 import type { BuildKnowledgeGraphUseCase } from '@application/use-cases/BuildKnowledgeGraphUseCase'
 import type { StudentMemory } from '@domain/entities/StudentMemory'
@@ -11,6 +12,7 @@ interface MemoryDashboardProps {
   memory: StudentMemory
   buildKnowledgeGraphUseCase: BuildKnowledgeGraphUseCase
   buildContentTreeUseCase: BuildContentTreeUseCase
+  usageBalance?: ReactNode
   onLogout: () => void
 }
 
@@ -18,6 +20,7 @@ export default function MemoryDashboard({
   memory,
   buildKnowledgeGraphUseCase,
   buildContentTreeUseCase,
+  usageBalance,
   onLogout,
 }: MemoryDashboardProps) {
   const [selectedFolderPath, setSelectedFolderPath] = useState<string | null>(null)
@@ -116,6 +119,8 @@ export default function MemoryDashboard({
           }}
           onLogout={onLogout}
         />
+
+        {usageBalance}
 
         <div className="memory-workspace">
           <ContentExplorer
