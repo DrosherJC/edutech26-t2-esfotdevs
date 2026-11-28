@@ -1,5 +1,5 @@
 export const USAGE_PLAN = {
-  freeHours: 3,
+  freeHoursPerDay: 3,
   pricePerHourUsd: 3,
   minHours: 1,
   maxHours: 40,
@@ -23,11 +23,14 @@ export interface UsageCheckout {
   accessToken: string
 }
 
+// 3 horas gratis cada día (no se acumulan) + horas compradas que no vencen.
 export interface UsageBalance {
-  freeHours: number
+  freeHoursPerDay: number
   purchasedHours: number
-  usedSeconds: number
-  availableSeconds: number
+  usedTodaySeconds: number
+  freeRemainingSeconds: number
+  paidRemainingSeconds: number
   remainingSeconds: number
+  renewsAt: string
   lastUsedAt: string | null
 }

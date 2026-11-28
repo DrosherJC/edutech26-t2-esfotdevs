@@ -120,8 +120,9 @@ async function consumirUso(auth: string, nombre: string): Promise<string | null>
   if (!res?.ok) return null;
   const saldo = await res.json().catch(() => null);
   if (saldo?.permitido !== false || saldo?.motivo !== "sin_horas") return null;
-  return `Se acabaron las horas de uso de OpenMind (usaste ${horas(saldo.segundosUsados)} de ${horas(saldo.segundosDisponibles)}). ` +
-    `Avisale al estudiante que puede comprar mas horas en ${WEB_URL}/#precios y ver su tiempo en ${WEB_URL}/#mis-memorias. ` +
+  return `Se acabaron las ${saldo.horasGratisDiarias} horas gratis de hoy (usaste ${horas(saldo.segundosUsadosHoy)}) y no quedan horas pagadas. ` +
+    "Las horas gratis se renuevan a medianoche (hora de Ecuador). " +
+    `Avisale al estudiante que puede comprar horas en ${WEB_URL}/#precios y ver su tiempo en ${WEB_URL}/#mis-memorias. ` +
     "Su memoria sigue guardada; no se perdio nada.";
 }
 

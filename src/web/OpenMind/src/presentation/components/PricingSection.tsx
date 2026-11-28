@@ -118,7 +118,7 @@ export default function PricingSection({
   }
 
   const textoBoton = gratis
-    ? `Tus primeras ${USAGE_PLAN.freeHours} horas son gratis`
+    ? `Tienes ${USAGE_PLAN.freeHoursPerDay} horas gratis cada día`
     : correo === undefined ? 'Revisando tu sesión…'
     : sinSesion ? 'Inicia sesión para comprar'
     : `Pagar ${dinero.format(cotizacion.totalUsd)} con Stripe`
@@ -127,12 +127,13 @@ export default function PricingSection({
     <section className="section pricing" id="precios">
       <div className="shell pricing-layout">
         <div className="pricing-intro">
-          <h2>Paga solo por <span>las horas que usas.</span></h2>
+          <h2>{USAGE_PLAN.freeHoursPerDay} horas gratis <span>cada día.</span></h2>
           <p>
-            Las primeras {USAGE_PLAN.freeHours} horas de uso son gratis. Después, cada hora cuesta {dinero.format(USAGE_PLAN.pricePerHourUsd)}:
-            sin suscripción y sin pagar por meses que no estudias.
+            Todos los días tienes {USAGE_PLAN.freeHoursPerDay} horas de uso gratis, que se renuevan a medianoche. Si un día necesitas más,
+            compra horas extra a {dinero.format(USAGE_PLAN.pricePerHourUsd)} cada una: sin suscripción y no vencen.
           </p>
           <ul className="pricing-facts">
+            <li>Las horas extra solo se gastan cuando ya usaste las gratis del día.</li>
             <li>Tu memoria sigue siendo tuya aunque no compres horas.</li>
             <li>Una hora de uso sirve con cualquier IA conectada: ChatGPT, Gemini, Claude o Grok.</li>
             <li>El pago se procesa con Stripe.</li>
@@ -141,7 +142,7 @@ export default function PricingSection({
         </div>
 
         <GlowCard className="pricing-card">
-          <label className="pricing-label" htmlFor={sliderId}>¿Cuántas horas de uso necesitas?</label>
+          <label className="pricing-label" htmlFor={sliderId}>¿Cuántas horas extra quieres comprar?</label>
           <output className="pricing-hours" htmlFor={sliderId} aria-live="polite">{horasTexto(cotizacion.hours)}</output>
           <input
             id={sliderId}
@@ -161,10 +162,6 @@ export default function PricingSection({
           </div>
 
           <dl className="pricing-breakdown">
-            <div>
-              <dt>{horasTexto(cotizacion.freeHours)} gratis</dt>
-              <dd>{dinero.format(0)}</dd>
-            </div>
             <div>
               <dt>{horasTexto(cotizacion.paidHours)} × {dinero.format(cotizacion.pricePerHourUsd)}</dt>
               <dd>{dinero.format(cotizacion.totalUsd)}</dd>

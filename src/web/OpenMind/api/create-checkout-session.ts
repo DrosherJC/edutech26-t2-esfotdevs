@@ -20,10 +20,10 @@ interface StripeSessionPayload {
 const STRIPE_API_BASE = 'https://api.stripe.com/v1/checkout/sessions'
 const VALID_SESSION_ID = /^cs_(test|live)_[a-zA-Z0-9]+$/
 
-// El precio lo fija el servidor (igual que USAGE_PLAN): 3 h gratis y $3 por hora.
-const FREE_HOURS = 3
+// El precio lo fija el servidor (igual que USAGE_PLAN): $3 por hora extra.
+// Las 3 horas gratis son diarias y las controla Supabase; aquí no se venden.
 const PRICE_PER_HOUR_CENTS = 300
-const MAX_PAID_HOURS = 37
+const MAX_PAID_HOURS = 40
 const DEFAULT_SUPABASE_URL = 'https://sxiooanldoifxvdjddsy.supabase.co'
 const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_g1_BUZ22uYcfLiXlM0PTGA_UDaODBi6'
 
@@ -184,8 +184,7 @@ async function handleCreateSession(
   }
 
   const amountCents = paidHours * PRICE_PER_HOUR_CENTS
-  const freeHours = FREE_HOURS
-  const hours = paidHours + freeHours
+  const hours = paidHours
   const rawCurrency = 'usd'
 
   if (!isValidHttpUrl(body.successUrl) || !isValidHttpUrl(body.cancelUrl)) {
@@ -194,12 +193,10 @@ async function handleCreateSession(
   }
 
   const productName = paidHours > 0
-    ? `OpenMind · ${paidHours} ${paidHours === 1 ? 'hora' : 'horas'} de uso`
+    ? `OpenMind · ${paidHours} ${paidHours === 1 ? 'hora' : 'horas'} extra`
     : 'OpenMind · Horas de uso'
 
-  const productDescription = hours > 0
-    ? `${hours} ${hours === 1 ? 'hora' : 'horas'} totales (${freeHours} h gratis + ${paidHours} h facturadas)`
-    : 'Crédito de uso para memoria compartida OpenMind'
+  const productDescription = 'Horas extra de uso de OpenMind. No vencen y se usan después de las 3 horas gratis de cada día.'
 
   const form = new URLSearchParams({
     mode: 'payment',
@@ -214,7 +211,6 @@ async function handleCreateSession(
     'metadata[email]': email,
     'metadata[hours]': String(hours),
     'metadata[paidHours]': String(paidHours),
-    'metadata[freeHours]': String(freeHours),
   })
 
   const stripeRes = await fetch(STRIPE_API_BASE, {

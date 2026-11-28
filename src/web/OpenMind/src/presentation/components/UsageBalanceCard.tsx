@@ -65,12 +65,14 @@ export default function UsageBalanceCard({ getUsageBalanceUseCase, studentSessio
 
   const { saldo } = estado
   const agotado = saldo.remainingSeconds <= 0
-  const usado = saldo.availableSeconds > 0 ? Math.min(100, (saldo.usedSeconds / saldo.availableSeconds) * 100) : 100
+  const gratisDia = saldo.freeHoursPerDay * 3600
+  const usadoGratis = Math.min(100, ((gratisDia - saldo.freeRemainingSeconds) / gratisDia) * 100)
+  const renueva = new Date(saldo.renewsAt).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })
 
   return (
     <div className="usage-card" data-agotado={agotado} data-compact={compact}>
       <div className="usage-head">
-        <p className="usage-title">Tu tiempo de uso</p>
+        <p className="usage-title">Tu tiempo de uso hoy</p>
         <button type="button" className="usage-refresh" onClick={() => void studentSessionUseCase.currentEmail().then(cargar)}>Actualizar</button>
       </div>
       <p className="usage-remaining">
@@ -79,25 +81,26 @@ export default function UsageBalanceCard({ getUsageBalanceUseCase, studentSessio
       <div
         className="usage-bar"
         role="progressbar"
-        aria-label="Tiempo usado"
+        aria-label="Horas gratis usadas hoy"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.round(usado)}
-        aria-valuetext={`Usaste ${tiempoTexto(saldo.usedSeconds)} de ${tiempoTexto(saldo.availableSeconds)}`}
+        aria-valuenow={Math.round(usadoGratis)}
+        aria-valuetext={`Te quedan ${tiempoTexto(saldo.freeRemainingSeconds)} gratis de ${saldo.freeHoursPerDay} h`}
       >
-        <span style={{ width: `${usado}%` }} />
+        <span style={{ width: `${usadoGratis}%` }} />
       </div>
-      <p className="usage-note">
-        Usaste {tiempoTexto(saldo.usedSeconds)} de {tiempoTexto(saldo.availableSeconds)}
-        {' '}({saldo.freeHours} h gratis{saldo.purchasedHours > 0 ? ` + ${saldo.purchasedHours} h compradas` : ''}).
-      </p>
+      <dl className="usage-detail">
+        <div><dt>Gratis hoy</dt><dd>{tiempoTexto(saldo.freeRemainingSeconds)} de {saldo.freeHoursPerDay} h</dd></div>
+        <div><dt>Horas extra</dt><dd>{tiempoTexto(saldo.paidRemainingSeconds)}</dd></div>
+      </dl>
+      <p className="usage-note">Las horas gratis se renuevan a las {renueva}. Las extra no vencen y se usan después de las gratis.</p>
       {agotado && (
         <p className="usage-note usage-alert">
-          Tus IAs ya no pueden usar OpenMind hasta que compres más horas. Tu memoria sigue guardada.
+          Tus IAs no pueden usar OpenMind hasta las {renueva} o hasta que compres horas extra. Tu memoria sigue guardada.
           {compact && <> <a href="#precios">Comprar horas</a></>}
         </p>
       )}
-      {!agotado && compact && <p className="usage-note"><a href="#precios">Comprar más horas</a></p>}
+      {!agotado && compact && <p className="usage-note"><a href="#precios">Comprar horas extra</a></p>}
     </div>
   )
 }
