@@ -108,7 +108,28 @@ async function emailDeSesion(auth: string | null): Promise<string | null> {
   return usuario?.email ?? null;
 }
 
+const horas = (segundos: number) => `${Math.floor(segundos / 3600)} h ${Math.floor((segundos % 3600) / 60)} min`;
+
+// Descuenta el tiempo de uso; si el RPC falla no se bloquea al estudiante.
+async function consumirUso(auth: string, nombre: string): Promise<string | null> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consumir_uso_mcp`, {
+    method: "POST",
+    headers: { apikey: ANON_KEY, Authorization: auth, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_herramienta: nombre }),
+  }).catch(() => null);
+  if (!res?.ok) return null;
+  const saldo = await res.json().catch(() => null);
+  if (saldo?.permitido !== false || saldo?.motivo !== "sin_horas") return null;
+  return `Se acabaron las horas de uso de OpenMind (usaste ${horas(saldo.segundosUsados)} de ${horas(saldo.segundosDisponibles)}). ` +
+    `Avisale al estudiante que puede comprar mas horas en ${WEB_URL}/#precios y ver su tiempo en ${WEB_URL}/#mis-memorias. ` +
+    "Su memoria sigue guardada; no se perdio nada.";
+}
+
 async function llamarHerramienta(auth: string, nombre: string, argumentos: unknown) {
+  const bloqueo = await consumirUso(auth, nombre);
+  if (bloqueo) {
+    return { content: [{ type: "text", text: JSON.stringify({ ok: false, sin_horas: true, mensaje: bloqueo }) }], isError: true };
+  }
   const res = await fetch(N8N_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: auth },
