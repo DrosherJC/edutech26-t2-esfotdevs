@@ -1,0 +1,454 @@
+{
+  "name": "vault",
+  "nodes": [
+    {
+      "id": "fb4306f5-01a4-4f2b-b5c7-e073d8e5aab8",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        176
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "estudiante",
+              "type": "string"
+            },
+            {
+              "name": "ruta_vault",
+              "type": "string"
+            },
+            {
+              "name": "nota_md",
+              "type": "string"
+            },
+            {
+              "name": "materia",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ee536cb3-4207-4e0d-9af3-16be942f776a",
+      "name": "Vault del estudiante en Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        176
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://sxiooanldoifxvdjddsy.supabase.co/rest/v1/rpc/vault_de_estudiante",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_estudiante: $('Entrada').item.json.estudiante || '' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "rbD8dM4QaVi6JPkL",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "id": "4cf98661-ff76-48f8-8923-37c534fe49e2",
+      "name": "Preparar rutas",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        176
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "car",
+              "name": "carpeta",
+              "value": "={{ (v => v === 'null' ? '' : v)(String($json.data ?? '').replace(/^\"|\"$/g, '').trim()) }}",
+              "type": "string"
+            },
+            {
+              "id": "rn",
+              "name": "ruta_nota",
+              "value": "={{ 'vaults/' + String($json.data ?? '').replace(/^\"|\"$/g, '').trim() + '/' + $('Entrada').item.json.ruta_vault }}",
+              "type": "string"
+            },
+            {
+              "id": "rs",
+              "name": "ruta_silabo",
+              "value": "={{ 'vaults/' + String($json.data ?? '').replace(/^\"|\"$/g, '').trim() + '/silabos/silabo-' + String($('Entrada').item.json.materia || 'General').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '.md' }}",
+              "type": "string"
+            },
+            {
+              "id": "sm",
+              "name": "silabo_md",
+              "value": "={{ ['---', 'materia: ' + ($('Entrada').item.json.materia || 'General'), 'tipo: silabo', '---', '# ' + ($('Entrada').item.json.materia || 'General'), '', 'Silabo de la materia. Cada nota de esta materia enlaza aqui.', '', '- [[indice|Mapa de estudio]]', ''].join('\\n') }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "79dede23-b6ec-4dbb-b02b-38142246c0a4",
+      "name": "Tiene vault",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        176
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.carpeta }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b0ae718c-e6a6-4c80-85e1-1b5ad4756c14",
+      "name": "Leer nota en GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        80
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/brsm2005/edutech26-t2-esfotdevs/contents/{{ $json.ruta_nota }}?ref=main",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "5e12ed85-9945-425c-b63d-fb66cbe15c95",
+      "name": "Escribir nota en GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        80
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://api.github.com/repos/brsm2005/edutech26-t2-esfotdevs/contents/{{ $('Preparar rutas').item.json.ruta_nota }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: 'docs(' + $('Preparar rutas').item.json.carpeta + '): nota ' + $('Entrada').item.json.ruta_vault, content: $('Entrada').item.json.nota_md.base64Encode(), branch: 'main', ...($json.statusCode === 200 ? { sha: $json.body.sha } : {}) }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "dd158587-2029-4432-81a1-2e836d78212b",
+      "name": "Leer silabo en GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        80
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/brsm2005/edutech26-t2-esfotdevs/contents/{{ $('Preparar rutas').item.json.ruta_silabo }}?ref=main",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "6b23412c-5250-4d6f-9108-2db3a80c8325",
+      "name": "Falta el silabo",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 404,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5001cd91-7ad5-44fc-a746-698cc2f92fff",
+      "name": "Crear silabo en GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1792,
+        0
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://api.github.com/repos/brsm2005/edutech26-t2-esfotdevs/contents/{{ $('Preparar rutas').item.json.ruta_silabo }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: 'docs(' + $('Preparar rutas').item.json.carpeta + '): silabo ' + ($('Entrada').item.json.materia || 'General'), content: $('Preparar rutas').item.json.silabo_md.base64Encode(), branch: 'main' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "3d633bda-da74-47d9-9521-56888cb449a4",
+      "name": "Respuesta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2016,
+        80
+      ],
+      "executeOnce": true,
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ok",
+              "name": "ok",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "ruta",
+              "name": "ruta",
+              "value": "={{ $('Preparar rutas').first().json.ruta_nota }}",
+              "type": "string"
+            },
+            {
+              "id": "url",
+              "name": "url",
+              "value": "={{ 'https://github.com/brsm2005/edutech26-t2-esfotdevs/blob/main/' + $('Preparar rutas').first().json.ruta_nota }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "79ef03b3-e013-4495-ae54-178359af9c71",
+      "name": "Sin vault",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        272
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ok",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "msg",
+              "name": "mensaje",
+              "value": "El estudiante no tiene vault asignado: la nota quedo solo en Supabase.",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Vault del estudiante en Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vault del estudiante en Supabase": {
+      "main": [
+        [
+          {
+            "node": "Preparar rutas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar rutas": {
+      "main": [
+        [
+          {
+            "node": "Tiene vault",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tiene vault": {
+      "main": [
+        [
+          {
+            "node": "Leer nota en GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin vault",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer nota en GitHub": {
+      "main": [
+        [
+          {
+            "node": "Escribir nota en GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escribir nota en GitHub": {
+      "main": [
+        [
+          {
+            "node": "Leer silabo en GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer silabo en GitHub": {
+      "main": [
+        [
+          {
+            "node": "Falta el silabo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falta el silabo": {
+      "main": [
+        [
+          {
+            "node": "Crear silabo en GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear silabo en GitHub": {
+      "main": [
+        [
+          {
+            "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
