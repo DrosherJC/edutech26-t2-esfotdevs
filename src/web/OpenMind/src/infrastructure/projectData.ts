@@ -1,9 +1,9 @@
 import type { ChatGptGuideStep, IntegrationGuide, ProjectInfo } from '../domain/project'
 
 export const projectInfo: ProjectInfo = {
-  name: 'Memoria Abierta',
+  name: 'OpenMind',
   principle: 'La memoria es del estudiante, no de la IA.',
-  description: 'Memoria Abierta es una memoria compartida para estudiantes: conserva tus ideas fuera del historial de una sola IA para que puedas consultarlas con otras herramientas compatibles.',
+  description: 'OpenMind es una memoria compartida para estudiantes: conserva tus ideas fuera del historial de una sola IA para que puedas consultarlas con otras herramientas compatibles.',
   tools: [
     { name: 'guardar_nota', description: 'Guarda conceptos, dudas resueltas y fechas importantes.' },
     { name: 'buscar_memoria', description: 'Encuentra lo que aprendiste por significado.' },
@@ -22,7 +22,7 @@ export const integrationGuides: readonly IntegrationGuide[] = [
     title: 'Conecta tu IA',
     description: 'Usa la misma memoria con clientes compatibles, como Claude, Gemini o Gemini CLI, según su soporte de MCP.',
     steps: [
-      'Obtén la URL del servidor MCP de tu despliegue de Memoria Abierta.',
+      'Obtén la URL del servidor MCP de tu despliegue de OpenMind.',
       'En tu cliente, configura un servidor MCP con esa URL y completa la conexión según sus instrucciones.',
       'Pide a la IA que guarde una nota o busque en tu memoria y comprueba que las herramientas estén disponibles.',
     ],
