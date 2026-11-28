@@ -19,7 +19,7 @@ export const projectInfo: ProjectInfo = {
   providers: ['OpenAI gpt-5-mini (Gateway n8n)', 'Gemini (respaldo)'],
   limitations: [
     { title: 'La IA guarda lo que envía', description: 'MCP no lee todo el chat: tu IA decide qué es importante y lo guarda con las herramientas de OpenMind, sin que tengas que pedirlo.' },
-    { title: 'De tus archivos se guarda el texto', description: 'La IA lee el PDF o la imagen y envía su contenido. OpenMind guarda ese texto y sus notas, no el archivo original.' },
+    { title: 'Los archivos se guardan si lo pides', description: 'Al adjuntar un archivo o imagen, pídele a tu IA «Guarda este archivo en OpenMind». Algunas IAs, como Gemini, no lo envían por su cuenta. Se guarda su texto y sus notas, no el archivo original.' },
     { title: 'Los conectores dependen de cada IA', description: 'Agregar un servidor MCP propio depende del plan y de los permisos de cada IA (en ChatGPT, el modo desarrollador). OpenMind funciona igual en todas.' },
   ],
 }
@@ -38,7 +38,7 @@ export const integrationGuides: readonly IntegrationGuide[] = [
     title: 'Comparte el material del curso',
     description: 'El sílabo y las diapositivas mantienen las respuestas al nivel de tu materia.',
     steps: [
-      'Adjunta el sílabo, un PDF o una foto de la pizarra en el chat de tu IA.',
+      'Adjunta el sílabo, un PDF o una foto de la pizarra en el chat de tu IA y escribe «Guarda este archivo en OpenMind».',
       'La IA lo envía a OpenMind, que lo guarda y lo divide en notas con sus fechas y conceptos.',
       'Desde otra IA, pregunta por esa materia y partirá del mismo material.',
     ],
