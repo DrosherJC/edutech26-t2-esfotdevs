@@ -27,9 +27,8 @@ Thumbs.db
 .env
 
 # Obsidian: estado local y plugins instalados por cada usuario
-vault/.obsidian/workspace.json
-vault/.obsidian/workspace-mobile.json
-vault/.obsidian/plugins/*/main.js
-vaults/*/.obsidian/workspace.json
-vaults/*/.obsidian/workspace-mobile.json
-vaults/*/.obsidian/plugins/*/main.js
+# (con ** sirve para cualquier vault: src/integration/vault y vaults/vault-XX)
+**/.obsidian/workspace.json
+**/.obsidian/workspace-mobile.json
+**/.obsidian/plugins/*/main.js
+**/.obsidian/plugins/obsidian-git/obsidian_askpass.sh
