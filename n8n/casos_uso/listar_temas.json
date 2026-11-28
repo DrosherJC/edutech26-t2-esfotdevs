@@ -6,10 +6,20 @@
       "name": "Entrada",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.3,
-      "position": [0, 0],
+      "position": [
+        0,
+        0
+      ],
       "parameters": {
         "inputSource": "workflowInputs",
-        "workflowInputs": { "values": [{ "name": "estudiante", "type": "string" }] }
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "email",
+              "type": "string"
+            }
+          ]
+        }
       }
     },
     {
@@ -17,16 +27,24 @@
       "name": "Listar con repo_notas",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
-      "position": [224, 0],
+      "position": [
+        224,
+        0
+      ],
       "parameters": {
         "source": "database",
-        "workflowId": { "__rl": true, "mode": "id", "value": "zURhh98iIhG9hMQS", "cachedResultName": "repo_notas" },
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zURhh98iIhG9hMQS",
+          "cachedResultName": "repo_notas"
+        },
         "mode": "once",
         "workflowInputs": {
           "mappingMode": "defineBelow",
           "value": {
             "operacion": "listar",
-            "estudiante": "={{ ($json.estudiante || '').trim() || 'demo' }}",
+            "estudiante": "={{ $json.estudiante }}",
             "contenido": "",
             "materia": "",
             "tipo": "",
@@ -38,16 +56,96 @@
           },
           "matchingColumns": [],
           "schema": [
-            { "id": "operacion", "displayName": "operacion", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "estudiante", "displayName": "estudiante", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "contenido", "displayName": "contenido", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "materia", "displayName": "materia", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "tipo", "displayName": "tipo", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "conceptos", "displayName": "conceptos", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "fuente", "displayName": "fuente", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "ruta_vault", "displayName": "ruta_vault", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "consulta", "displayName": "consulta", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string" },
-            { "id": "limite", "displayName": "limite", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "number" }
+            {
+              "id": "operacion",
+              "displayName": "operacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "estudiante",
+              "displayName": "estudiante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "contenido",
+              "displayName": "contenido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "materia",
+              "displayName": "materia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "conceptos",
+              "displayName": "conceptos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fuente",
+              "displayName": "fuente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "ruta_vault",
+              "displayName": "ruta_vault",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "consulta",
+              "displayName": "consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "limite",
+              "displayName": "limite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
           ]
         },
         "options": {}
@@ -58,23 +156,224 @@
       "name": "Respuesta",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
-      "position": [448, 0],
+      "position": [
+        448,
+        0
+      ],
       "parameters": {
         "mode": "manual",
         "assignments": {
           "assignments": [
-            { "id": "ok", "name": "ok", "value": true, "type": "boolean" },
-            { "id": "temas", "name": "temas", "value": "={{ $json.temas || [] }}", "type": "array" },
-            { "id": "total", "name": "total_notas", "value": "={{ ($json.temas || []).reduce((s, t) => s + t.total, 0) }}", "type": "number" },
-            { "id": "msg", "name": "mensaje", "value": "={{ ($json.temas || []).length ? 'El estudiante tiene notas en ' + $json.temas.length + ' materia(s): ' + $json.temas.map(t => t.materia + ' (' + t.total + ')').join(', ') + '.' : 'El estudiante aun no tiene notas guardadas. Empieza desde cero y guarda lo importante con guardar_nota.' }}", "type": "string" }
+            {
+              "id": "ok",
+              "name": "ok",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "temas",
+              "name": "temas",
+              "value": "={{ $json.temas || [] }}",
+              "type": "array"
+            },
+            {
+              "id": "total",
+              "name": "total_notas",
+              "value": "={{ ($json.temas || []).reduce((s, t) => s + t.total, 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "msg",
+              "name": "mensaje",
+              "value": "={{ ($json.temas || []).length ? 'El estudiante tiene notas en ' + $json.temas.length + ' materia(s): ' + $json.temas.map(t => t.materia + ' (' + t.total + ')').join(', ') + '.' : 'El estudiante aun no tiene notas guardadas. Empieza desde cero y guarda lo importante con guardar_nota.' }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8ff9c858-7107-4e91-983e-267dfe845fd5",
+      "name": "Identificar estudiante",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -224
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TplE4T0cUWMek04e",
+          "cachedResultName": "repo_usuarios"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.email || '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "71ef5548-3c08-454e-8993-238713182505",
+      "name": "Unir identidad",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        -224
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ { ...$('Entrada').item.json, estudiante: $json.estudiante || '' } }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "ecb0f645-daa6-48a8-9624-abbd3ef2bdf8",
+      "name": "Tiene acceso",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        -224
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "con-estudiante",
+              "leftValue": "={{ $json.estudiante }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "131586a0-536e-458f-893c-71705126be90",
+      "name": "Sin acceso",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -352
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ok",
+              "name": "ok",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "msg",
+              "name": "mensaje",
+              "value": "Sin acceso: inicia sesion en OpenMind (OAuth) para usar tu memoria.",
+              "type": "string"
+            }
           ]
         }
       }
     }
   ],
   "connections": {
-    "Entrada": { "main": [[{ "node": "Listar con repo_notas", "type": "main", "index": 0 }]] },
-    "Listar con repo_notas": { "main": [[{ "node": "Respuesta", "type": "main", "index": 0 }]] }
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Identificar estudiante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar con repo_notas": {
+      "main": [
+        [
+          {
+            "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identificar estudiante": {
+      "main": [
+        [
+          {
+            "node": "Unir identidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir identidad": {
+      "main": [
+        [
+          {
+            "node": "Tiene acceso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tiene acceso": {
+      "main": [
+        [
+          {
+            "node": "Listar con repo_notas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin acceso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }
