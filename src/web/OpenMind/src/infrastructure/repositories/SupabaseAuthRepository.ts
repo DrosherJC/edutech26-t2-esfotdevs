@@ -7,6 +7,11 @@ export class SupabaseAuthRepository implements AuthRepository {
     if (error) throw new Error(error.message)
   }
 
+  async signInWithGoogle(redirectTo: string): Promise<void> {
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
+    if (error) throw new Error(error.message)
+  }
+
   async getSessionEmail(): Promise<string | null> {
     const { data } = await supabase.auth.getSession()
     return data.session?.user.email ?? null
