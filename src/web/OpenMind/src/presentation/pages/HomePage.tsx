@@ -20,7 +20,7 @@ import DotGrid from '@presentation/components/DotGrid'
 import GlowCard from '@presentation/components/GlowCard'
 import IntegrationSection from '@presentation/components/IntegrationSection'
 import MyMemoriesSection from '@presentation/components/MyMemoriesSection'
-import OrbitalSphere from '@presentation/components/OrbitalSphere'
+import BrainModel from '@presentation/components/BrainModel'
 import PillTabs from '@presentation/components/PillTabs'
 import PricingSection from '@presentation/components/PricingSection'
 
@@ -161,13 +161,7 @@ export default function HomePage({
             </GlowCard>
             </div>
             <div className="hero-orbit" aria-hidden="true">
-              <OrbitalSphere
-                text="TUS IDEAS JUNTAS  •  "
-                rows={13}
-                speed={0.0005}
-                frontColor="#c4a8f3"
-                backOpacity={0.2}
-              />
+              <BrainModel />
             </div>
           </div>
         </section>
