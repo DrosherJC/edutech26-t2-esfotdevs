@@ -1,15 +1,14 @@
-import OrbitalSphere from './presentation/components/OrbitalSphere';
+import { getChatGptGuideSteps, getIntegrationGuides, getProjectInfo } from './application/projectSelectors'
+import { chatGptGuideSteps, integrationGuides, projectInfo } from './infrastructure/projectData'
+import HomePage from './presentation/HomePage'
+import './App.css'
 
-export default function Home() {
+export default function App() {
   return (
-    <main>
-      <OrbitalSphere
-        text="TUS IDEAS JUNTAS  •  "
-        rows={13}
-        speed={0.0005}
-        frontColor="#38bdf8"
-        backOpacity={0.2}
-      />
-    </main>
-  );
+    <HomePage
+      project={getProjectInfo(projectInfo)}
+      guides={getIntegrationGuides(integrationGuides)}
+      chatGptSteps={getChatGptGuideSteps(chatGptGuideSteps)}
+    />
+  )
 }
