@@ -19,4 +19,5 @@ export interface PaymentSessionResult {
   currency?: string
   paidHours?: number
   totalHours?: number
+  creditedHours?: number
 }

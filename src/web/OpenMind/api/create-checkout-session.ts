@@ -1,11 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 
 interface CreateCheckoutBody {
-  amountCents?: unknown
-  currency?: unknown
-  hours?: unknown
   paidHours?: unknown
-  freeHours?: unknown
   successUrl?: unknown
   cancelUrl?: unknown
 }
@@ -23,6 +19,43 @@ interface StripeSessionPayload {
 
 const STRIPE_API_BASE = 'https://api.stripe.com/v1/checkout/sessions'
 const VALID_SESSION_ID = /^cs_(test|live)_[a-zA-Z0-9]+$/
+
+// El precio lo fija el servidor (igual que USAGE_PLAN): $3 por hora extra.
+// Las 3 horas gratis son diarias y las controla Supabase; aquí no se venden.
+const PRICE_PER_HOUR_CENTS = 300
+const MAX_PAID_HOURS = 40
+const DEFAULT_SUPABASE_URL = 'https://sxiooanldoifxvdjddsy.supabase.co'
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_g1_BUZ22uYcfLiXlM0PTGA_UDaODBi6'
+
+type Env = Record<string, string | undefined>
+
+const supabaseUrl = (env: Env) => (env.SUPABASE_URL || env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/$/, '')
+
+// Toma el correo del token de Supabase: nunca del cuerpo de la solicitud.
+async function emailFromToken(req: IncomingMessage, env: Env): Promise<string | null> {
+  const header = req.headers.authorization ?? ''
+  if (!header.startsWith('Bearer ')) return null
+  const res = await fetch(`${supabaseUrl(env)}/auth/v1/user`, {
+    headers: { apikey: env.VITE_SUPABASE_PUBLISHABLE_KEY || DEFAULT_SUPABASE_PUBLISHABLE_KEY, Authorization: header },
+  })
+  if (!res.ok) return null
+  const user = (await res.json()) as { email?: string }
+  return user.email?.trim().toLowerCase() || null
+}
+
+// Suma las horas pagadas; acreditar_horas es idempotente por id de sesión de Stripe.
+async function creditHours(env: Env, email: string, hours: number, sessionId: string): Promise<boolean> {
+  const serviceKey = (env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim()
+  if (!serviceKey) return false
+  const headers: Record<string, string> = { apikey: serviceKey, 'Content-Type': 'application/json' }
+  if (serviceKey.startsWith('eyJ')) headers.Authorization = `Bearer ${serviceKey}`
+  const res = await fetch(`${supabaseUrl(env)}/rest/v1/rpc/acreditar_horas`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ p_email: email, p_horas: hours, p_referencia: sessionId }),
+  })
+  return res.ok
+}
 
 function sendJson(res: ServerResponse, statusCode: number, payload: Record<string, unknown>): void {
   res.statusCode = statusCode
@@ -81,6 +114,7 @@ async function handleGetSession(
   req: IncomingMessage,
   res: ServerResponse,
   secretKey: string,
+  env: Env,
 ): Promise<void> {
   const requestUrl = new URL(req.url ?? '', 'http://localhost')
   const sessionId = requestUrl.searchParams.get('session_id')?.trim() ?? ''
@@ -107,8 +141,14 @@ async function handleGetSession(
 
   const hours = Number(data.metadata?.hours ?? 0)
   const paidHours = Number(data.metadata?.paidHours ?? 0)
+  const email = data.metadata?.email
+  const paid = data.payment_status === 'paid'
+  const credited = paid && email && data.id && Number.isInteger(paidHours) && paidHours > 0
+    ? await creditHours(env, email, paidHours, data.id)
+    : false
 
   sendJson(res, 200, {
+    creditedHours: credited ? paidHours : undefined,
     sessionId: data.id,
     status: data.status,
     paymentStatus: data.payment_status,
@@ -123,7 +163,7 @@ async function handleCreateSession(
   req: IncomingMessage,
   res: ServerResponse,
   secretKey: string,
-  env: Record<string, string | undefined>,
+  env: Env,
 ): Promise<void> {
   const body = await readJsonBody(req)
   if (!body) {
@@ -131,23 +171,21 @@ async function handleCreateSession(
     return
   }
 
-  const amountCents = typeof body.amountCents === 'number' ? Math.round(body.amountCents) : NaN
-  const hours = typeof body.hours === 'number' ? Math.round(body.hours) : 0
-  const paidHours = typeof body.paidHours === 'number' ? Math.round(body.paidHours) : 0
-  const freeHours = typeof body.freeHours === 'number' ? Math.round(body.freeHours) : 0
-  const rawCurrency = typeof body.currency === 'string'
-    ? body.currency.trim().toLowerCase()
-    : (env.VITE_STRIPE_CURRENCY ?? 'usd').trim().toLowerCase()
-
-  if (!Number.isInteger(amountCents) || amountCents < 50 || amountCents > 99_999_900) {
-    sendJson(res, 400, { error: 'El monto a cobrar es inválido para Stripe.' })
+  const email = await emailFromToken(req, env)
+  if (!email) {
+    sendJson(res, 401, { error: 'Inicia sesión en OpenMind para comprar horas.' })
     return
   }
 
-  if (!/^[a-z]{3}$/.test(rawCurrency)) {
-    sendJson(res, 400, { error: 'La moneda configurada para Stripe no es válida.' })
+  const paidHours = typeof body.paidHours === 'number' ? body.paidHours : NaN
+  if (!Number.isInteger(paidHours) || paidHours < 1 || paidHours > MAX_PAID_HOURS) {
+    sendJson(res, 400, { error: `Elige entre 1 y ${MAX_PAID_HOURS} horas pagadas.` })
     return
   }
+
+  const amountCents = paidHours * PRICE_PER_HOUR_CENTS
+  const hours = paidHours
+  const rawCurrency = 'usd'
 
   if (!isValidHttpUrl(body.successUrl) || !isValidHttpUrl(body.cancelUrl)) {
     sendJson(res, 400, { error: 'Las URLs de retorno de Stripe no son válidas.' })
@@ -155,12 +193,10 @@ async function handleCreateSession(
   }
 
   const productName = paidHours > 0
-    ? `OpenMind · ${paidHours} ${paidHours === 1 ? 'hora' : 'horas'} de uso`
+    ? `OpenMind · ${paidHours} ${paidHours === 1 ? 'hora' : 'horas'} extra`
     : 'OpenMind · Horas de uso'
 
-  const productDescription = hours > 0
-    ? `${hours} ${hours === 1 ? 'hora' : 'horas'} totales (${freeHours} h gratis + ${paidHours} h facturadas)`
-    : 'Crédito de uso para memoria compartida OpenMind'
+  const productDescription = 'Horas extra de uso de OpenMind. No vencen y se usan después de las 3 horas gratis de cada día.'
 
   const form = new URLSearchParams({
     mode: 'payment',
@@ -171,9 +207,10 @@ async function handleCreateSession(
     'line_items[0][price_data][unit_amount]': String(amountCents),
     'line_items[0][price_data][product_data][name]': productName,
     'line_items[0][price_data][product_data][description]': productDescription,
+    customer_email: email,
+    'metadata[email]': email,
     'metadata[hours]': String(hours),
     'metadata[paidHours]': String(paidHours),
-    'metadata[freeHours]': String(freeHours),
   })
 
   const stripeRes = await fetch(STRIPE_API_BASE, {
@@ -218,7 +255,7 @@ export async function handleStripeCheckoutRequest(
       return
     }
     if (req.method === 'GET') {
-      await handleGetSession(req, res, secretKey)
+      await handleGetSession(req, res, secretKey, env)
       return
     }
     res.setHeader('Allow', 'GET, POST')

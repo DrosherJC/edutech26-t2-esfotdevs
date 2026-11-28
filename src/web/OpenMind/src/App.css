@@ -201,6 +201,8 @@ h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
 .pricing-pay { justify-content: center; width: 100%; margin-top: 26px; }
 .pricing-pay:disabled { opacity: .55; cursor: not-allowed; }
 .pricing-error { margin-top: 12px; color: #f4a7a7; font-size: 14px; line-height: 1.5; }
+.pricing-account { margin-top: 12px; color: #b1acbd; font-size: 14px; text-align: center; overflow-wrap: anywhere; }
+.pricing-account strong { color: #e3dcf1; }
 .pricing-error code { color: #ffd1d1; font-size: 13px; }
 .payment-shell { max-width: 680px; }
 .payment-card .glow-body { padding: 36px 38px; }
@@ -391,3 +393,21 @@ h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
   .client-tabs button { flex: 1 1 auto; }
   .provider-card { margin-top: 16px; }
 }
+.usage-card { display: grid; gap: 10px; margin-top: 32px; padding: 20px 22px; border: 1px solid #ffffff1a; border-radius: 16px; background: #ffffff08; }
+.usage-card[data-compact="true"] { margin-top: 0; }
+.usage-card[data-agotado="true"] { border-color: #f4a7a766; background: #f4a7a70d; }
+.usage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.usage-title { color: #c9b8ea; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.usage-refresh { padding: 4px 10px; border: 1px solid #ffffff1c; border-radius: 999px; background: transparent; color: #d8d3e6; font: inherit; font-size: 12px; cursor: pointer; }
+.usage-refresh:hover { border-color: #a984f288; color: #fff; }
+.usage-remaining { color: #f3f1fa; font-size: 20px; }
+.usage-remaining strong { font-family: var(--font-display); font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.usage-bar { height: 8px; border-radius: 999px; background: #ffffff1f; overflow: hidden; }
+.usage-bar span { display: block; height: 100%; border-radius: inherit; background: #b89aef; transition: width 300ms ease; }
+.usage-card[data-agotado="true"] .usage-bar span { background: #f4a7a7; }
+.usage-note { color: #b1acbd; font-size: 14px; line-height: 1.6; }
+.usage-note a { color: #d6c2fa; text-decoration: underline; text-underline-offset: 3px; }
+.usage-alert { color: #f4c3c3; }
+.usage-detail { display: grid; gap: 6px; margin: 0; }
+.usage-detail > div { display: flex; justify-content: space-between; gap: 12px; color: #cdc8d9; font-size: 14px; }
+.usage-detail dd { margin: 0; font-variant-numeric: tabular-nums; }

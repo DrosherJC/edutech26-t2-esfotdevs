@@ -6,6 +6,7 @@ import type { CalculateUsagePriceUseCase } from '@application/use-cases/Calculat
 import type { GetPaymentGatewayStatusUseCase } from '@application/use-cases/GetPaymentGatewayStatusUseCase'
 import type { ResolvePaymentReturnUseCase } from '@application/use-cases/ResolvePaymentReturnUseCase'
 import type { StartUsageCheckoutUseCase } from '@application/use-cases/StartUsageCheckoutUseCase'
+import type { GetUsageBalanceUseCase } from '@application/use-cases/GetUsageBalanceUseCase'
 import type { GetStudentMemoryUseCase } from '@application/use-cases/GetStudentMemoryUseCase'
 import type { StudentSessionUseCase } from '@application/use-cases/StudentSessionUseCase'
 import type { ConnectClient } from '@domain/entities/ConnectClient'
@@ -19,7 +20,7 @@ import DotGrid from '@presentation/components/DotGrid'
 import GlowCard from '@presentation/components/GlowCard'
 import IntegrationSection from '@presentation/components/IntegrationSection'
 import MyMemoriesSection from '@presentation/components/MyMemoriesSection'
-import OrbitalSphere from '@presentation/components/OrbitalSphere'
+import BrainModel from '@presentation/components/BrainModel'
 import PillTabs from '@presentation/components/PillTabs'
 import PricingSection from '@presentation/components/PricingSection'
 
@@ -35,6 +36,7 @@ interface HomePageProps {
   startUsageCheckoutUseCase: StartUsageCheckoutUseCase
   getPaymentGatewayStatusUseCase: GetPaymentGatewayStatusUseCase
   resolvePaymentReturnUseCase: ResolvePaymentReturnUseCase
+  getUsageBalanceUseCase: GetUsageBalanceUseCase
 }
 
 const navTabs = [
@@ -75,6 +77,7 @@ export default function HomePage({
   startUsageCheckoutUseCase,
   getPaymentGatewayStatusUseCase,
   resolvePaymentReturnUseCase,
+  getUsageBalanceUseCase,
 }: HomePageProps) {
   const [activeTab, setActiveTab] = useState<TabId>(() => tabFromHash(resolvePaymentReturnUseCase.hasPendingReturn()))
 
@@ -158,13 +161,7 @@ export default function HomePage({
             </GlowCard>
             </div>
             <div className="hero-orbit" aria-hidden="true">
-              <OrbitalSphere
-                text="TUS IDEAS JUNTAS  •  "
-                rows={13}
-                speed={0.0005}
-                frontColor="#c4a8f3"
-                backOpacity={0.2}
-              />
+              <BrainModel />
             </div>
           </div>
         </section>
@@ -221,6 +218,7 @@ export default function HomePage({
           studentSessionUseCase={studentSessionUseCase}
           buildKnowledgeGraphUseCase={buildKnowledgeGraphUseCase}
           buildContentTreeUseCase={buildContentTreeUseCase}
+          getUsageBalanceUseCase={getUsageBalanceUseCase}
         />
         </div>
 
@@ -237,6 +235,8 @@ export default function HomePage({
           startUsageCheckoutUseCase={startUsageCheckoutUseCase}
           getPaymentGatewayStatusUseCase={getPaymentGatewayStatusUseCase}
           resolvePaymentReturnUseCase={resolvePaymentReturnUseCase}
+          getUsageBalanceUseCase={getUsageBalanceUseCase}
+          studentSessionUseCase={studentSessionUseCase}
           onGoToMemories={() => selectTab('mis-memorias')}
         />
         </div>

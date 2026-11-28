@@ -219,15 +219,11 @@ export default function StripePaymentScreen({
               <span className="pricing-label">Total a pagar</span>
               <strong className="payment-amount-value">{formatMoney(quote.totalUsd, currency)}</strong>
               <span className="payment-amount-meta">
-                {horasTexto(quote.hours)} en total · Moneda {currency}
+                {horasTexto(quote.hours)} extra · no vencen · Moneda {currency}
               </span>
             </div>
 
             <dl className="pricing-breakdown">
-              <div>
-                <dt>{horasTexto(quote.freeHours)} gratis</dt>
-                <dd>{formatMoney(0, currency)}</dd>
-              </div>
               <div>
                 <dt>{horasTexto(quote.paidHours)} × {formatMoney(quote.pricePerHourUsd, currency)}</dt>
                 <dd>{formatMoney(quote.totalUsd, currency)}</dd>
