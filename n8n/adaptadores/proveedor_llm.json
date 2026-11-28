@@ -1,0 +1,203 @@
+{
+  "name": "proveedor_llm",
+  "nodes": [
+    {
+      "id": "31910035-7139-4495-ad74-5f7efd853ac0",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        112
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "nombre",
+              "type": "string"
+            },
+            {
+              "name": "materia",
+              "type": "string"
+            },
+            {
+              "name": "materias",
+              "type": "string"
+            },
+            {
+              "name": "contenido",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "0e209332-a502-46c7-933e-fc85e09e13f0",
+      "name": "Extraer notas del archivo",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        288,
+        112
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Archivo: {{ $json.nombre }}\nMateria indicada: {{ $json.materia || \"(no indicada)\" }}\nMaterias que ya tiene el estudiante: {{ $json.materias || \"(ninguna)\" }}\n\nContenido:\n{{ String($json.contenido || \"\").slice(0, 40000) }}",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "Eres el asistente de memoria de un estudiante universitario. Conviertes el material de un archivo en notas de estudio cortas para su memoria.\n\nReglas:\n- Devuelve entre 1 y 8 notas, una por idea importante. No repitas ideas.\n- titulo: corto, normalmente el nombre del concepto (ej: Estructuras repetitivas). Sin la palabra Nota.\n- contenido: maximo 5 lineas, en espanol correcto con tildes, con tus palabras y al nivel del curso.\n- tipo: concepto, duda, fecha, ejercicio o resumen. Si el archivo trae fechas de pruebas o entregas, crea una nota tipo fecha por cada una.\n- Si el archivo es un silabo, agrega una nota tipo resumen con los temas en orden.\n- conceptos: 2 a 5 temas relacionados, escritos como titulos normales con espacios y tildes (ej: Condicionales, Estructuras repetitivas, Arreglos). Nunca palabras pegadas, numeros sueltos ni simbolos. Prefiere los titulos de las otras notas que generes para que queden enlazadas.\n- materia: usa la materia indicada. Si no hay, y el contenido corresponde a una de las materias que ya tiene el estudiante, usa ese nombre exactamente igual. Si no, ponle un nombre corto en espanol correcto con tildes (ej: Programación Básica).\n- No incluyas datos personales (nombres, correos, telefonos, cedulas)."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "29f9ea6d-b153-4d7c-85f5-d49c88512917",
+      "name": "OpenAI (Gateway)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        336
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-5-mini"
+        },
+        "options": {
+          "reasoningEffort": "low",
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "7360018c-4687-41f2-9eca-3688949a07f6",
+      "name": "Gemini (respaldo)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        336
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {
+          "maxOutputTokens": 8192,
+          "temperature": 0.2
+        }
+      }
+    },
+    {
+      "id": "03e321f6-bf73-4774-8a5d-39ce5e6625d7",
+      "name": "Formato de notas",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        336
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"materia\": {\n      \"type\": \"string\"\n    },\n    \"notas\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"titulo\": {\n            \"type\": \"string\"\n          },\n          \"contenido\": {\n            \"type\": \"string\"\n          },\n          \"tipo\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"concepto\",\n              \"duda\",\n              \"fecha\",\n              \"ejercicio\",\n              \"resumen\"\n            ]\n          },\n          \"conceptos\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          }\n        },\n        \"required\": [\n          \"titulo\",\n          \"contenido\",\n          \"tipo\",\n          \"conceptos\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"materia\",\n    \"notas\"\n  ]\n}"
+      }
+    },
+    {
+      "id": "d1e8f05a-2df6-4469-8974-111085eb8645",
+      "name": "Respuesta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        688,
+        112
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "mat",
+              "name": "materia",
+              "value": "={{ ($json.output.materia || $('Entrada').item.json.materia || 'General').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "notas",
+              "name": "notas",
+              "value": "={{ ($json.output.notas || []).slice(0, 8) }}",
+              "type": "array"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Extraer notas del archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer notas del archivo": {
+      "main": [
+        [
+          {
+            "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI (Gateway)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extraer notas del archivo",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (respaldo)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extraer notas del archivo",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Formato de notas": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Extraer notas del archivo",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
