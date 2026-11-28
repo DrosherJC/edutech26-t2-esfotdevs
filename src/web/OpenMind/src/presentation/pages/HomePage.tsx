@@ -28,9 +28,8 @@ interface HomePageProps {
 
 const navTabs = [
   { id: 'inicio', label: 'Inicio' },
-  { id: 'como-funciona', label: 'Qué hacemos' },
+  { id: 'informacion', label: 'Información' },
   { id: 'integraciones', label: 'Guía de integración' },
-  { id: 'limitaciones', label: 'Limitaciones' },
 ] as const
 
 const mobileActionTabs = [
@@ -135,7 +134,7 @@ export default function HomePage({
               <CopyField value={project.mcpUrl} label="Tu URL de OpenMind" compact />
               <div className="hero-actions">
                 <button type="button" className="button button-primary" onClick={() => selectTab('conectar')}>Conectar mi IA <span aria-hidden="true">→</span></button>
-                <button type="button" className="text-link" onClick={() => selectTab('como-funciona')}>Cómo funciona <span aria-hidden="true">→</span></button>
+                <button type="button" className="text-link" onClick={() => selectTab('informacion')}>Cómo funciona <span aria-hidden="true">→</span></button>
               </div>
               <p className="hero-principle">{project.principle}</p>
             </GlowCard>
@@ -153,24 +152,47 @@ export default function HomePage({
         </section>
         </div>
 
-        <div role="tabpanel" id="panel-como-funciona" aria-labelledby="tab-como-funciona" tabIndex={0} hidden={activeTab !== 'como-funciona'}>
-        <section className="section shell" id="como-funciona">
-          <div className="section-heading">
-            <h2>Una memoria, <span>muchas formas de aprender.</span></h2>
-            <p>La memoria es tuya porque tus apuntes no quedan encerrados en el historial de una sola IA: puedes guardarlos, consultarlos y relacionarlos desde herramientas compatibles.</p>
-          </div>
-          <div className="tools-list">
-            <CursorGrid />
-            {project.tools.map((tool, index) => (
-              <GlowCard key={tool.name}>
-                <article className="tool-row">
-                  <span className="tool-number">0{index + 1}</span>
-                  <code>{tool.name}</code>
-                  <p>{tool.description}</p>
-                  <span className="tool-arrow" aria-hidden="true">↗</span>
-                </article>
-              </GlowCard>
-            ))}
+        <div role="tabpanel" id="panel-informacion" aria-labelledby="tab-informacion" tabIndex={0} hidden={activeTab !== 'informacion'}>
+        <section className="section info-section" id="informacion">
+          <div className="shell info-shell">
+            <div className="info-block" id="como-funciona">
+              <div className="info-heading">
+                <h2>Una memoria, <span>muchas formas de aprender.</span></h2>
+                <p>La memoria es tuya porque tus apuntes no quedan encerrados en el historial de una sola IA: puedes guardarlos, consultarlos y relacionarlos desde herramientas compatibles.</p>
+              </div>
+              <div className="info-tools-grid">
+                <CursorGrid />
+                {project.tools.map((tool, index) => (
+                  <GlowCard key={tool.name} className="info-card">
+                    <article className="info-tool-card">
+                      <div className="info-tool-top">
+                        <span className="tool-number">0{index + 1}</span>
+                        <span className="tool-arrow" aria-hidden="true">↗</span>
+                      </div>
+                      <code>{tool.name}</code>
+                      <p>{tool.description}</p>
+                    </article>
+                  </GlowCard>
+                ))}
+              </div>
+            </div>
+
+            <div className="info-block info-limitations" id="limitaciones">
+              <div className="info-subheading">
+                <h2>Lo que debes <span>tener en cuenta.</span></h2>
+                <p>OpenMind también necesita límites claros.</p>
+              </div>
+              <div className="info-limitations-grid">
+                {project.limitations.map((item) => (
+                  <GlowCard key={item.title} className="info-card">
+                    <article className="info-limitation-card">
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+                    </article>
+                  </GlowCard>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
         </div>
@@ -189,21 +211,6 @@ export default function HomePage({
 
         <div role="tabpanel" id="panel-integraciones" aria-labelledby="tab-integraciones" tabIndex={0} hidden={activeTab !== 'integraciones'}>
         <IntegrationSection guides={guides} providers={project.providers} />
-        </div>
-
-        <div role="tabpanel" id="panel-limitaciones" aria-labelledby="tab-limitaciones" tabIndex={0} hidden={activeTab !== 'limitaciones'}>
-        <section className="section section-tinted" id="limitaciones">
-          <div className="shell limitations">
-            <div><h2>Lo que debes <span>tener en cuenta.</span></h2><p>OpenMind también necesita límites claros.</p></div>
-            <div className="limitations-list">
-              {project.limitations.map((item) => (
-                <GlowCard key={item.title}>
-                  <article><h3>{item.title}</h3><p>{item.description}</p></article>
-                </GlowCard>
-              ))}
-            </div>
-          </div>
-        </section>
         </div>
       </main>
       <footer className="footer">

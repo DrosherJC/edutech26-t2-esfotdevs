@@ -110,6 +110,22 @@ h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
 .step-row { display: grid; grid-template-columns: 55px 1fr; gap: 20px; }
 .steps h3, .limitations-list h3 { margin-bottom: 8px; }
 .limitations-list { display: grid; gap: 16px; }
+.info-section { padding-block: 56px 88px; }
+.info-shell { display: grid; gap: 56px; }
+.info-block { display: grid; gap: 28px; }
+.info-heading, .info-subheading { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: end; }
+.info-heading > p, .info-subheading > p { max-width: 480px; color: #b1acbd; font-size: 16px; line-height: 1.7; }
+.info-tools-grid { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.info-card { height: 100%; }
+.info-card .glow-body { height: 100%; padding: 24px 26px; }
+.info-tool-card { display: grid; gap: 10px; align-content: start; }
+.info-tool-top { display: flex; align-items: center; justify-content: space-between; }
+.info-tool-card code { color: #cbb2fa; font-size: 17px; font-weight: 600; }
+.info-tool-card p, .info-limitation-card p { color: #cdc8d9; font-size: 15px; line-height: 1.65; }
+.info-limitations { padding-top: 48px; border-top: 1px solid #ffffff14; }
+.info-limitations-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.info-limitation-card { display: grid; gap: 10px; align-content: start; }
+.info-limitation-card h3 { color: #f3f1fa; font-size: 17px; }
 .header-actions { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .header-cta { min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
 .copy-field { position: relative; margin-top: 28px; }
@@ -268,6 +284,8 @@ h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
   .hero-inner { grid-template-columns: 1fr 1fr; }
   .hero-orbit { margin-right: -70px; }
   .connect-layout { grid-template-columns: 1fr; }
+  .info-heading, .info-subheading, .info-tools-grid, .info-limitations-grid { grid-template-columns: 1fr; }
+  .info-heading, .info-subheading { gap: 16px; }
   .memory-workspace { grid-template-columns: 1fr; }
   .memory-graph-stage { height: 400px; }
   .guide-grid { grid-template-columns: 1fr; }
@@ -291,6 +309,9 @@ h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
   .hero-orbit { height: 390px; margin: 20px -20px 30px; overflow: hidden; }
   .hero-orbit > div { height: 390px !important; }
   .section { padding-block: 80px; }
+  .info-section { padding-block: 36px 64px; }
+  .info-shell { gap: 40px; }
+  .info-limitations { padding-top: 36px; }
   .memories-dashboard { padding-block: 20px 56px; }
   .section-heading, .limitations, .provider-line, .connect-layout { grid-template-columns: 1fr; gap: 25px; }
   .section-heading { margin-bottom: 40px; }
