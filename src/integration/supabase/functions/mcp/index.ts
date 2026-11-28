@@ -21,18 +21,21 @@ const HERRAMIENTAS = [
     name: "guardar_nota",
     description:
       "Guarda en la memoria del estudiante algo importante de la conversacion para que cualquier otra IA lo recuerde. " +
-      "Usala cuando se explico un concepto, se resolvio una duda o un ejercicio, aparecio una fecha (prueba, entrega) o se hizo un resumen. " +
+      "Usala cuando se explico un concepto, se resolvio una duda o un ejercicio, aparecio una fecha (prueba, entrega) o se hizo un resumen de una clase. " +
       "No la uses para saludos, charla ni datos personales. Una nota por idea, maximo 5 lineas, al nivel del curso. " +
-      "Materia: copia el nombre EXACTO que devuelve listar_temas si ya existe (ej: POO); solo inventa uno si no esta en la lista.",
+      "Materia: es la ASIGNATURA del silabo (ej: Matematicas, POO), nunca el tema de la clase (ej: Fracciones, Herencia); copiala exacta de listar_temas. " +
+      "Si no existe, la herramienta responde con las materias validas: corrige y vuelve a llamarla. Solo si el estudiante empieza una asignatura nueva envia materia_nueva = true. " +
+      "Conceptos: hasta 4 temas de estudio en singular, nunca palabras sueltas como todo o ejemplos.",
     inputSchema: {
       type: "object",
       properties: {
         titulo: texto("Titulo corto, normalmente el nombre del concepto. Ej: Estructuras repetitivas"),
         contenido: texto("Explicacion breve (maximo 5 lineas) con tus palabras y al nivel del curso."),
-        materia: texto("Materia exacta de listar_temas si existe. Ej: POO"),
+        materia: texto("Asignatura del silabo, exacta de listar_temas (ej: Matematicas). Nunca el tema de la clase."),
         tipo: { type: "string", enum: ["concepto", "duda", "fecha", "ejercicio", "resumen"] },
-        conceptos: texto("Conceptos relacionados separados por coma, para enlazar notas. Ej: Condicionales, Arreglos"),
+        conceptos: texto("Hasta 4 temas de estudio relacionados, en singular y separados por coma. Ej: Fraccion equivalente, Simplificacion"),
         fuente: { type: "string", enum: ["chatgpt", "gemini", "claude", "otra"], description: "La IA que guarda la nota." },
+        materia_nueva: { type: "boolean", description: "true solo si el estudiante empieza una asignatura que aun no esta en listar_temas." },
       },
       required: ["titulo", "contenido", "materia", "tipo", "fuente"],
     },
