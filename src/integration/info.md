@@ -1,1 +1,56 @@
-AGREGAR TODA LA INFORMACIÓN DE LA INTEGRACIÓN CON N8N Y OBSIDIAN, BD Y OTROS SISTEMAS RELACIONADOS
+# Integraciones de OpenMind
+
+Cómo se conectan las piezas del sistema. Las claves no están aquí: viven en las credenciales de n8n y en los paneles de cada servicio.
+
+## Direcciones
+
+| Qué | URL |
+|---|---|
+| Web | https://openmind-epn.vercel.app |
+| Servidor MCP (la que se pega en la IA) | https://openmind-epn.vercel.app/mcp |
+| Página de inicio de sesión y consentimiento | https://openmind-epn.vercel.app/oauth/consent/ |
+| Edge Function del MCP | https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp |
+| Servidor OAuth (Supabase Auth) | https://sxiooanldoifxvdjddsy.supabase.co/auth/v1 |
+| Webhook de n8n que usa la Edge Function | https://drosherjc.app.n8n.cloud/webhook/openmind-mcp |
+
+## Recorrido de una llamada
+
+```
+IA (ChatGPT, Gemini, Claude, Grok)
+ │  1. descubre el OAuth en openmind-epn.vercel.app/.well-known/oauth-protected-resource/mcp
+ │  2. el estudiante entra (Google o enlace al correo, enviado por Brevo) y pulsa Permitir
+ ▼
+Vercel /mcp ──► Edge Function mcp ── valida el token con Supabase Auth
+                     │  reenvía la llamada con el token del estudiante
+                     ▼
+               n8n mcp_supabase ── vuelve a validar el token y obtiene el correo
+                     │
+                     ▼
+               caso de uso (guardar_nota, buscar_memoria, listar_temas, ingerir_archivo)
+                     │
+        ┌────────────┼──────────────┬─────────────────┐
+        ▼            ▼              ▼                 ▼
+   repo_usuarios  repo_notas    repo_archivos      vault
+   correo→EST-xxx pgvector      Storage           GitHub: vaults/vault-XX/…
+                                                     │
+                                                     ▼  Obsidian Git (pull cada minuto)
+                                                  Obsidian: grafo del estudiante
+```
+
+La web lee la memoria por su lado: con la sesión de Supabase llama a `mi_memoria()`, que toma el correo del token y devuelve solo las notas de ese estudiante.
+
+## Servicios
+
+| Servicio | Para qué | Dónde se configura |
+|---|---|---|
+| **n8n Cloud** | Casos de uso y adaptadores (`n8n/`) | Credenciales *Supabase API* (service role) y *GitHub API* (token clásico `public_repo`); modelos por Gateway credits |
+| **Supabase** | Postgres + pgvector, Storage (`material`), Auth como servidor OAuth 2.1, Edge Function `mcp` | `src/integration/supabase/` (esquema, migraciones y función) |
+| **Vercel** | Web, página de consentimiento y publicación del MCP en `/mcp` | `src/web/OpenMind/vercel.json` |
+| **Brevo** | SMTP de los correos de acceso | Supabase → Authentication → Emails → SMTP |
+| **Google Cloud** | Inicio de sesión con Google | Cliente OAuth web; redirect `…supabase.co/auth/v1/callback` |
+| **GitHub** | Vaults de Obsidian (`vaults/vault-01` a `vault-10`) | n8n escribe con la API de contenidos en `main` |
+| **Obsidian** | Grafo de cada estudiante | Abrir `vaults/vault-XX` como vault, con el plugin Obsidian Git |
+
+## Por qué el MCP pasa por Vercel
+
+Gemini, Grok y el SDK oficial de MCP buscan los metadatos OAuth en la raíz del dominio del servidor. En `supabase.co` esa ruta pertenece a la pasarela de Supabase y no se puede usar, así que Vercel reenvía `/mcp` y `/.well-known/oauth-protected-resource…` a la Edge Function. La URL directa de Supabase sigue funcionando con clientes menos estrictos.
