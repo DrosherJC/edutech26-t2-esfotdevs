@@ -33,6 +33,11 @@ const navTabs = [
   { id: 'limitaciones', label: 'Limitaciones' },
 ] as const
 
+const mobileActionTabs = [
+  { id: 'mis-memorias', label: 'Mis Memorias' },
+  { id: 'conectar', label: 'Conectar mi IA' },
+] as const
+
 const tabs = [
   ...navTabs,
   { id: 'mis-memorias', label: 'Mis Memorias' },
@@ -105,7 +110,13 @@ export default function HomePage({
             <span>Open<span className="brand-light">Mind</span><span className="brand-dot">.</span></span>
           </a>
           <div className="header-actions">
-            <PillTabs tabs={navTabs} activeTab={activeTab} onSelect={selectTab} onKeyDown={handleTabKeyDown} />
+            <PillTabs
+              tabs={navTabs}
+              mobileActions={mobileActionTabs}
+              activeTab={activeTab}
+              onSelect={selectTab}
+              onKeyDown={handleTabKeyDown}
+            />
             <button type="button" className="button button-secondary header-cta" onClick={() => selectTab('mis-memorias')}>Mis Memorias</button>
             <button type="button" className="button button-primary header-cta" onClick={() => selectTab('conectar')}>Conectar mi IA</button>
           </div>
