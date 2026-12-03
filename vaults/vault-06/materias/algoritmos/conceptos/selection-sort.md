@@ -1,9 +1,15 @@
 ---
 materia: Algoritmos
-tipo: por-estudiar
+tipo: concepto
+fuente: archivo
+fecha: 2026-12-03
 ---
 # Selection Sort
 
-*Aún no estudiado.* Aparece en: [[algoritmo-de-ordenamiento|Algoritmo de ordenamiento]]
+Busca el mínimo en la porción no ordenada y lo intercambia con la primera posición disponible; repite hasta ordenar toda la lista.
 
+## Conceptos relacionados
+- [[encontrar-minimo|Encontrar mínimo]]
+- [[intercambio|Intercambio]]
+- [[complejidad-temporal|Complejidad temporal]]
 - [[silabo-algoritmos|Algoritmos]]
