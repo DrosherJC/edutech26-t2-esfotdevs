@@ -1,7 +1,7 @@
 {
   "rewrites": [
-    { "source": "/mcp", "destination": "https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp?via=web" },
-    { "source": "/.well-known/oauth-protected-resource/mcp", "destination": "https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp/.well-known/oauth-protected-resource?via=web" },
-    { "source": "/.well-known/oauth-protected-resource", "destination": "https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp/.well-known/oauth-protected-resource?via=web" }
+    { "source": "/mcp", "destination": "https://lybkdowevuaibdtgmpca.supabase.co/functions/v1/mcp?via=web" },
+    { "source": "/.well-known/oauth-protected-resource/mcp", "destination": "https://lybkdowevuaibdtgmpca.supabase.co/functions/v1/mcp/.well-known/oauth-protected-resource?via=web" },
+    { "source": "/.well-known/oauth-protected-resource", "destination": "https://lybkdowevuaibdtgmpca.supabase.co/functions/v1/mcp/.well-known/oauth-protected-resource?via=web" }
   ]
 }

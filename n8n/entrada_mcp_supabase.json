@@ -30,13 +30,13 @@
       ],
       "parameters": {
         "method": "GET",
-        "url": "https://sxiooanldoifxvdjddsy.supabase.co/auth/v1/user",
+        "url": "https://lybkdowevuaibdtgmpca.supabase.co/auth/v1/user",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "apikey",
-              "value": "sb_publishable_g1_BUZ22uYcfLiXlM0PTGA_UDaODBi6"
+              "value": "sb_publishable_BW37Kq9-8okRwj3WDa1wlA_01iFwMtA"
             },
             {
               "name": "Authorization",

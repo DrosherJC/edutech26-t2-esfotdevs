@@ -20,7 +20,7 @@
       "position": [224, 0],
       "parameters": {
         "method": "POST",
-        "url": "https://sxiooanldoifxvdjddsy.supabase.co/rest/v1/rpc/estudiante_de_email",
+        "url": "https://lybkdowevuaibdtgmpca.supabase.co/rest/v1/rpc/estudiante_de_email",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "supabaseApi",
         "sendBody": true,

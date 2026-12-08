@@ -53,7 +53,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=https://sxiooanldoifxvdjddsy.supabase.co/storage/v1/object/material/{{ $json.ruta_storage }}",
+        "url": "=https://lybkdowevuaibdtgmpca.supabase.co/storage/v1/object/material/{{ $json.ruta_storage }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "supabaseApi",
         "sendHeaders": true,
@@ -89,7 +89,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://sxiooanldoifxvdjddsy.supabase.co/rest/v1/archivos?on_conflict=estudiante,ruta_storage",
+        "url": "https://lybkdowevuaibdtgmpca.supabase.co/rest/v1/archivos?on_conflict=estudiante,ruta_storage",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "supabaseApi",
         "sendHeaders": true,

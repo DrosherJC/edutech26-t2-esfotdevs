@@ -24,8 +24,8 @@ const VALID_SESSION_ID = /^cs_(test|live)_[a-zA-Z0-9]+$/
 // Las 3 horas gratis son diarias y las controla Supabase; aquí no se venden.
 const PRICE_PER_HOUR_CENTS = 300
 const MAX_PAID_HOURS = 40
-const DEFAULT_SUPABASE_URL = 'https://sxiooanldoifxvdjddsy.supabase.co'
-const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_g1_BUZ22uYcfLiXlM0PTGA_UDaODBi6'
+const DEFAULT_SUPABASE_URL = 'https://lybkdowevuaibdtgmpca.supabase.co'
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_BW37Kq9-8okRwj3WDa1wlA_01iFwMtA'
 
 type Env = Record<string, string | undefined>
 

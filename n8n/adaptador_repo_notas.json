@@ -375,7 +375,7 @@
       "alwaysOutputData": true,
       "parameters": {
         "method": "POST",
-        "url": "https://sxiooanldoifxvdjddsy.supabase.co/rest/v1/rpc/listar_temas",
+        "url": "https://lybkdowevuaibdtgmpca.supabase.co/rest/v1/rpc/listar_temas",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "supabaseApi",
         "sendBody": true,
@@ -426,7 +426,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "https://sxiooanldoifxvdjddsy.supabase.co/rest/v1/rpc/contexto_estudiante",
+        "url": "https://lybkdowevuaibdtgmpca.supabase.co/rest/v1/rpc/contexto_estudiante",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "supabaseApi",
         "sendBody": true,

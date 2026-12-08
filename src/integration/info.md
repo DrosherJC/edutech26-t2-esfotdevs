@@ -9,8 +9,8 @@ Cómo se conectan las piezas del sistema. Las claves no están aquí: viven en l
 | Web | https://openmind-epn.vercel.app |
 | Servidor MCP (la que se pega en la IA) | https://openmind-epn.vercel.app/mcp |
 | Página de inicio de sesión y consentimiento | https://openmind-epn.vercel.app/oauth/consent/ |
-| Edge Function del MCP | https://sxiooanldoifxvdjddsy.supabase.co/functions/v1/mcp |
-| Servidor OAuth (Supabase Auth) | https://sxiooanldoifxvdjddsy.supabase.co/auth/v1 |
+| Edge Function del MCP | https://lybkdowevuaibdtgmpca.supabase.co/functions/v1/mcp |
+| Servidor OAuth (Supabase Auth) | https://lybkdowevuaibdtgmpca.supabase.co/auth/v1 |
 | Webhook de n8n que usa la Edge Function | https://drosherjc.app.n8n.cloud/webhook/openmind-mcp |
 
 ## Recorrido de una llamada
