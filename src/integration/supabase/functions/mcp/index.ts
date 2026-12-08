@@ -1,6 +1,8 @@
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
-const N8N_URL = Deno.env.get("N8N_MCP_URL") ?? "https://drosherjc.app.n8n.cloud/webhook/openmind-mcp";
+// Fork del asistente: sin valor por defecto, para no mandar nada al n8n del proyecto original.
+const N8N_URL = Deno.env.get("N8N_MCP_URL");
+if (!N8N_URL) throw new Error("Falta N8N_MCP_URL: esta función no se usa en el fork del asistente.");
 const WEB_URL = Deno.env.get("OPENMIND_WEB_URL") ?? "https://openmind-epn.vercel.app";
 
 const direcciones = (viaWeb: boolean) =>
