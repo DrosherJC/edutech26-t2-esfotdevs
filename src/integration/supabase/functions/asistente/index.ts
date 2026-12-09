@@ -138,7 +138,30 @@ async function embedding(texto: string): Promise<number[]> {
   return (await res.json()).embedding.values;
 }
 
-async function buscarNotas(estudiante: string, pregunta: string): Promise<NotaEncontrada[]> {
+// Con N8N_MCP_URL (proyecto original) la busqueda usa el caso buscar_memoria de n8n, que embebe con el
+// mismo modelo que las notas guardadas (OpenAI). Sin ella (fork), embebe con Gemini y consulta pgvector.
+const N8N_URL = Deno.env.get("N8N_MCP_URL");
+
+type ResultadoN8n = { contenido: string; materia?: string; tipo?: string; conceptos?: unknown; fuente?: string; similitud?: number };
+
+async function buscarEnN8n(auth: string, pregunta: string): Promise<NotaEncontrada[]> {
+  const res = await fetch(N8N_URL!, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: auth },
+    body: JSON.stringify({ herramienta: "buscar_memoria", argumentos: { consulta: pregunta, limite: NOTAS_POR_PREGUNTA } }),
+  });
+  const datos = await res.json().catch(() => null);
+  if (!res.ok || datos?.ok === false) throw new Error(`buscar_memoria (n8n): ${res.status} ${JSON.stringify(datos)}`);
+  return ((datos?.resultados ?? []) as ResultadoN8n[]).map((r, i) => ({
+    id: -(i + 1),
+    content: r.contenido,
+    metadata: { materia: r.materia, tipo: r.tipo, conceptos: r.conceptos, fuente: r.fuente },
+    similarity: r.similitud ?? 0,
+  }));
+}
+
+async function buscarNotas(auth: string, estudiante: string, pregunta: string): Promise<NotaEncontrada[]> {
+  if (N8N_URL) return await buscarEnN8n(auth, pregunta);
   const vector = await embedding(pregunta);
   return await rpc<NotaEncontrada[]>("buscar_notas", {
     query_embedding: `[${vector.join(",")}]`,
@@ -150,7 +173,7 @@ async function buscarNotas(estudiante: string, pregunta: string): Promise<NotaEn
 const titulo = (n: NotaEncontrada) => n.content.split("\n")[0]!.replace(/^#\s*/, "").trim();
 
 const resumenNota = (n: NotaEncontrada) => ({
-  id: n.id,
+  id: n.id > 0 ? n.id : null,
   titulo: titulo(n),
   materia: n.metadata.materia ?? null,
   tipo: n.metadata.tipo ?? null,
@@ -244,7 +267,7 @@ Deno.serve(async (req) => {
 
     const conversacionId = await abrirConversacion(estudiante, cuerpo?.conversacion_id, mensaje);
     const [notas, previos, temas] = await Promise.all([
-      buscarNotas(estudiante, mensaje),
+      buscarNotas(auth!, estudiante, mensaje),
       historial(conversacionId),
       rpc<{ materia: string; total: number }[]>("listar_temas", { p_estudiante: estudiante }),
     ]);
